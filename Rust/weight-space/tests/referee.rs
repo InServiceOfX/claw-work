@@ -130,7 +130,7 @@ fn capture_input_keeps_only_the_reasoning_span() {
     assert_eq!(&b[..4], b"WSPI");
     assert_eq!((u32_at(4), u32_at(8)), (1, 1));
     let id_len = u32_at(12) as usize;
-    assert_eq!(&b[16..16 + id_len], b"discovery:o#0");
+    assert_eq!(&b[16..16 + id_len], b"run:o#0");
     let p = 16 + id_len;
     assert_eq!((u32_at(p), u32_at(p + 4)), (3, 2));
     let tokens: Vec<u32> = (0..5).map(|k| u32_at(p + 8 + 4 * k)).collect();

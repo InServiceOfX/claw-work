@@ -87,6 +87,16 @@ mutants stay with it.
   a coordinate axis): CUDA projection equal to the CPU reference; exactly the
   256 selected entries changed; component after projection 0.0; both
   checkpoints passed the full audit (441 tensors byte-identical, one replaced).
+- End-to-end GPU smoke on the phase-1 Qwen3.5-0.8B (the same hybrid
+  `qwen35` architecture, BF16), 2026-11-18: referee runs with zero protocol
+  errors (the base 0.8B loops to the cap on these proofs, as in phase 1);
+  `wsp-capture` through llama.cpp on the 3060, 48 tensors per token (24
+  residual, 6 attention inputs, 18 DeltaNet inputs), 24 records of up to 8,837
+  tokens in 25 s; `discover` selected 13 of 336 heads in 7 tensors;
+  `make-pair` bitwise equal to the CPU reference, both checkpoints audited;
+  llama-server served both, and with equal seeds their outputs diverge at
+  tokens 17–20. The smoke contrast was artificial (the same cases capped at
+  2,048 versus 8,192 tokens), so its directions mean nothing about reasoning.
 
 ## Not done
 

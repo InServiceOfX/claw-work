@@ -496,7 +496,8 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
     }))
 }
 
-/// Capture input for the C++ tool: one record per outcome (prompt tokens plus
+/// Capture input for the C++ tool: one record per outcome, named
+/// `<run directory name>:<case id>#<sample>` (prompt tokens plus
 /// generated tokens), the reasoning span being the generated tokens before
 /// `</think>` (all of them when thinking never closed).
 ///
@@ -518,7 +519,12 @@ pub fn capture_input(runs: &[&Path], output: &Path, records_json: &Path) -> Resu
             if o.error.is_some() || o.generated_tokens.is_empty() {
                 continue;
             }
-            let id = format!("{}:{}", settings.arm, o.id);
+            // The run directory names the record, so several runs of one arm can be combined.
+            let run_name = run
+                .file_name()
+                .context("run directory has no name")?
+                .to_string_lossy();
+            let id = format!("{run_name}:{}", o.id);
             ensure!(seen.insert(id.clone()), "duplicate capture record {id}");
             let case = cases
                 .iter()
