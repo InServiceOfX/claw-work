@@ -98,9 +98,35 @@ mutants stay with it.
   tokens 17–20. The smoke contrast was artificial (the same cases capped at
   2,048 versus 8,192 tokens), so its directions mean nothing about reasoning.
 
+## Gate result (2026-11-18)
+
+The discovery run produced 180 answers with 0 protocol errors. The gate was
+**not met as pre-registered**: within a mutant case, a missed sample was
+shorter than a located one in 30 of 52 pairs (58%). On average, missed samples
+had more reasoning tokens than located ones (5,591 against 5,177).
+
+Base model:
+
+| | Result |
+|---|---|
+| Mutants located | 58 of 135 |
+| Mutants flagged | 92 of 135 |
+| Originals passed | 23 of 45 |
+| False alarms on originals | 20 of 45 |
+| Answers that hit the cap | 16 |
+
+Exploratory analysis, decided after seeing the data:
+
+- A capped answer counts as missed and is long by construction. Excluding the
+  14 capped mutant answers, missed was shorter in 30 of 40 pairs (75%).
+- Misses that said "CORRECT" averaged 3,084 reasoning tokens.
+- Misses flagged at the wrong step averaged 4,972 reasoning tokens.
+- Located answers averaged 5,177 reasoning tokens.
+
+The capture, edit discovery and held-out arms run unchanged, as
+pre-registered.
+
 ## Not done
 
-The GPU runs on the 9B need about 8.5 GB of the 3060 and were not started
-while another llama.cpp server held 6.5 GB of it. No result about accuracy
-exists yet. Steering by runtime activation addition (a cheaper test of the
+The held-out result is still running. Steering by runtime activation addition (a cheaper test of the
 direction before editing) is not implemented.
