@@ -51,3 +51,15 @@ Research and the exact proposed artifact mapping:
 
 > Now I merged https://github.com/InServiceOfX/claw-work/pull/8 this in, but I want you to keep doing deep research into weight space programming, and read related arxiv papers related to it, also consider following the references from wikipedia page: https://en.wikipedia.org/wiki/Weight-space_programming look there, continue doing deep research, and then if we can actually take a current open source model that a 3060 our 3060 can run, and then modify the weights directly for some improvement or desired effect, let's implement in Rust all the code necessary for this and try it out
 <!-- pdd-intent-entry:rust-weight-space-research-and-rtx-3060-experime-1926821a:end -->
+
+<!-- pdd-intent-entry:weight-space-discovery-on-qwen3-8-9b-for-yang-mi-629fa12f:start -->
+## Weight-space discovery on Qwen3.8 9B for Yang-Mills accuracy (Rust + CUDA C++)
+
+- Intent event: [`docs/intents/intent__weight-space-discovery-on-qwen3-8-9b-for-yang-mi-629fa12f.md`](intents/intent__weight-space-discovery-on-qwen3-8-9b-for-yang-mi-629fa12f.md)
+- Change kind: `add`
+- Supersedes: none
+- Scope: `existing_pdd_subproject_change`
+- Technology: `Rust host library and CLI; CUDA C++ for all GPU code (Q5_K/Q6_K dequantization, activation statistics, projections); C++ activation capture linked to pinned llama.cpp; existing llama.cpp CUDA server for evaluation; no Python`
+
+> we had an effort with claw-work to feat/weight-space-rust do weight space programming with Rust. Let's again affirm doing Rust and CUDA C++, and if it's on or for an NVIDIA GPU, let's use CUDA C++ exclusively, preferably, for weight space programming. Please complete that effort. Also you think we should start with, given our 3060 on here, with a parameter 4B (billion) parameter model or 9B (billion) parameter model? My idea is we could try to, using a given model such as Qwen3.8 Q5, then do weight space programming and manipulate directly the weights themselves so to improve accuracy on doing our yang mills work.
+<!-- pdd-intent-entry:weight-space-discovery-on-qwen3-8-9b-for-yang-mi-629fa12f:end -->

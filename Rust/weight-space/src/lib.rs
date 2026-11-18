@@ -1,8 +1,16 @@
 pub mod assets;
+#[cfg(feature = "cuda")]
+pub mod cuda;
+pub mod discovery;
 pub mod edit;
+pub mod engine;
 pub mod evaluation;
 pub mod gguf;
+pub mod pair;
 pub mod projection;
+pub mod quant;
+pub mod referee;
+pub mod rewrite;
 pub mod server;
 
 use anyhow::Result;

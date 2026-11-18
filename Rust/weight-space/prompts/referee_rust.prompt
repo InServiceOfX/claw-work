@@ -1,0 +1,8 @@
+% Rust referee protocol: frozen proof/mutant cases, several samples per case, token-exact prompts, verdict grading, paired comparison and capture input.
+<contract_rules>
+R-1201 (MUST): Cases are originals (expected CORRECT) and mutants (expected INCORRECT at a known step), each with a group; reject duplicates, ids containing '#', and inconsistent expectations.
+R-1202 (MUST): Send prompts as token IDs obtained from the server's own tokenizer; retain prompt and generated token IDs, content, stop reason and errors for every attempt outside Git; verify the returned sampling parameters and seed.
+R-1203 (MUST): Grade only the text after the last </think>: flagged (INCORRECT), located (INCORRECT at the planted step), and the pre-registered primary outcome (mutant located, or original passed).
+R-1204 (MUST): Arms are base, edit, prompt (base weights plus the fixed PROMPT_CONTROL_SUFFIX) and discovery; compare only runs with identical cases, samples, seeds, cap, tool and runtime, and identical weights unless exactly one arm is the edit.
+R-1205 (MUST): State that samples of one case are not independent.
+</contract_rules>

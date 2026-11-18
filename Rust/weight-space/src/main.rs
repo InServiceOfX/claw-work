@@ -1,11 +1,12 @@
 use anyhow::{Result, ensure};
 use clap::{Args, Parser, Subcommand};
 use claw_weight_space::{
-    assets,
+    assets, discovery,
     edit::Patch,
+    engine::Engine,
     evaluation,
     gguf::Gguf,
-    projection,
+    pair, projection, quant, referee,
     server::{OwnedServer, ServerConfig},
     write_json_new,
 };
@@ -114,6 +115,89 @@ enum Command {
         #[arg(long)]
         output: PathBuf,
     },
+    /// Referee protocol: sample a frozen proof/mutant case file on one checkpoint.
+    Referee {
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long)]
+        cases: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        /// base, edit, prompt (base weights plus the pre-registered instruction) or discovery.
+        #[arg(long)]
+        arm: String,
+        #[arg(long, default_value_t = 3)]
+        samples: usize,
+        #[arg(long, default_value_t = 12288)]
+        max_tokens: usize,
+        #[command(flatten)]
+        backend: Backend,
+    },
+    /// Paired comparison of two referee runs.
+    RefereeCompare {
+        #[arg(long)]
+        left: PathBuf,
+        #[arg(long)]
+        right: PathBuf,
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
+    /// Token-ID input for the C++ capture tool, from referee runs.
+    CaptureInput {
+        #[arg(long, num_args = 1.., required = true)]
+        runs: Vec<PathBuf>,
+        #[arg(long)]
+        output: PathBuf,
+        #[arg(long)]
+        records: PathBuf,
+    },
+    /// Is short reasoning associated with missed planted errors? (gate statistics)
+    Gate {
+        #[arg(long)]
+        records: PathBuf,
+    },
+    /// Directions, head scores and an edit plan from captured activations.
+    Discover {
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long)]
+        capture: PathBuf,
+        #[arg(long)]
+        records: PathBuf,
+        #[arg(long)]
+        fraction: f64,
+        #[arg(long, default_value_t = 256)]
+        attention_head_width: usize,
+        #[arg(long, default_value_t = 128)]
+        linear_head_width: usize,
+        #[arg(long, default_value_t = Engine::default_name().to_string())]
+        engine: String,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// control.gguf (planned tensors in FP32, unedited) and edited.gguf, audited.
+    MakePair {
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long)]
+        plan: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        #[arg(long, default_value_t = Engine::default_name().to_string())]
+        engine: String,
+    },
+    /// Dequantize one tensor on the GPU and on the CPU reference; optionally
+    /// also with ggml's own routine through the C++ helper `wsp-ggml-dequant`.
+    DequantCheck {
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long)]
+        tensor: String,
+        #[arg(long)]
+        ggml_helper: Option<PathBuf>,
+        #[arg(long)]
+        scratch: Option<PathBuf>,
+    },
     /// Start only an isolated server; Enter/EOF stops the owned container.
     Serve {
         #[arg(long)]
@@ -220,6 +304,93 @@ fn main() -> Result<()> {
                 )?,
             )?;
         }
+        Command::Referee {
+            model,
+            cases,
+            output,
+            arm,
+            samples,
+            max_tokens,
+            backend,
+        } => {
+            let summary = referee::run(
+                &model,
+                &cases,
+                &output,
+                &arm,
+                max_tokens,
+                samples,
+                backend.config(),
+            )?;
+            print(&summary)?;
+            ensure!(
+                summary["errors"].as_u64() == Some(0),
+                "referee run contains infrastructure/protocol errors; inspect retained results"
+            );
+        }
+        Command::RefereeCompare {
+            left,
+            right,
+            output,
+        } => {
+            let result = referee::compare(&left, &right)?;
+            if let Some(out) = output {
+                write_json_new(&out, &result)?;
+            }
+            print(&result)?;
+        }
+        Command::CaptureInput {
+            runs,
+            output,
+            records,
+        } => {
+            let runs: Vec<&std::path::Path> = runs.iter().map(PathBuf::as_path).collect();
+            print(&referee::capture_input(&runs, &output, &records)?)?;
+        }
+        Command::Gate { records } => print(&discovery::gate(&discovery::read_records(&records)?))?,
+        Command::Discover {
+            model,
+            capture,
+            records,
+            fraction,
+            attention_head_width,
+            linear_head_width,
+            engine,
+            output,
+        } => {
+            let plan = discovery::plan(
+                &model,
+                &capture,
+                &discovery::read_records(&records)?,
+                fraction,
+                &discovery::Shapes {
+                    attention_head_width,
+                    linear_head_width,
+                },
+                Engine::parse(&engine)?,
+            )?;
+            write_json_new(&output, &plan)?;
+            print(
+                &serde_json::json!({"heads_total":plan.heads_total,"selected":plan.selected,"diagnostics":plan.diagnostics["layers"],"gate":plan.diagnostics["gate"]}),
+            )?;
+        }
+        Command::MakePair {
+            model,
+            plan,
+            output,
+            engine,
+        } => print(&pair::make(
+            &model,
+            &plan,
+            &output,
+            Engine::parse(&engine)?,
+        )?)?,
+        Command::DequantCheck {
+            model,
+            tensor,
+            ggml_helper,
+            scratch,
+        } => print(&dequant_check(&model, &tensor, ggml_helper, scratch)?)?,
         Command::Serve {
             model,
             log,
@@ -232,4 +403,63 @@ fn main() -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn dequant_check(
+    model: &std::path::Path,
+    name: &str,
+    helper: Option<PathBuf>,
+    scratch: Option<PathBuf>,
+) -> Result<serde_json::Value> {
+    let g = Gguf::inspect(model)?;
+    let t = g.tensor(name)?;
+    let raw = g.read_data(model, t)?;
+    let n = usize::try_from(t.elements()?)?;
+    let cpu = quant::dequantize(t.storage_type, &raw, n)?;
+    let engine = Engine::parse(Engine::default_name())?;
+    let gpu = engine.dequantize(t.storage_type, &raw, n)?;
+    let gpu_diff = cpu
+        .iter()
+        .zip(&gpu)
+        .filter(|(a, b)| a.to_bits() != b.to_bits())
+        .count();
+    let mut result = serde_json::json!({"tensor":name,"type":quant::type_name(t.storage_type),"elements":n,"engine":format!("{engine:?}"),"gpu_vs_cpu_bitwise_differences":gpu_diff});
+    if let Some(helper) = helper {
+        let dir =
+            scratch.ok_or_else(|| anyhow::anyhow!("--scratch is required with --ggml-helper"))?;
+        claw_weight_space::ensure_external_output(&dir)?;
+        std::fs::create_dir(&dir)?;
+        let input = dir.join("tensor.bin");
+        let output = dir.join("ggml.f32");
+        std::fs::write(&input, &raw)?;
+        let status = std::process::Command::new(helper)
+            .arg(t.storage_type.to_string())
+            .arg(&input)
+            .arg(n.to_string())
+            .arg(&output)
+            .status()?;
+        ensure!(status.success(), "ggml helper failed");
+        let bytes = std::fs::read(&output)?;
+        let oracle = quant::dequantize(quant::F32, &bytes, n)?;
+        let differ = cpu
+            .iter()
+            .zip(&oracle)
+            .filter(|(a, b)| a.to_bits() != b.to_bits())
+            .count();
+        let max_abs = cpu
+            .iter()
+            .zip(&oracle)
+            .map(|(a, b)| (f64::from(*a) - f64::from(*b)).abs())
+            .fold(0f64, f64::max);
+        let max_rel = cpu
+            .iter()
+            .zip(&oracle)
+            .filter(|(_, b)| **b != 0.)
+            .map(|(a, b)| ((f64::from(*a) - f64::from(*b)) / f64::from(*b)).abs())
+            .fold(0f64, f64::max);
+        result["ggml_oracle_bitwise_differences"] = differ.into();
+        result["ggml_oracle_max_abs_difference"] = max_abs.into();
+        result["ggml_oracle_max_relative_difference"] = max_rel.into();
+    }
+    Ok(result)
 }

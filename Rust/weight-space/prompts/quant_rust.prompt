@@ -1,0 +1,6 @@
+% Rust CPU reference dequantization of GGUF storage blocks (F32, F16, BF16, Q8_0, Q5_K, Q6_K).
+<contract_rules>
+R-901 (MUST): Follow ggml's dequantize_row_* (llama.cpp c060ca974) operation by operation, in FP32, with no fused multiply-add, so results are the bitwise oracle for the CUDA C++ kernels.
+R-902 (MUST): Convert IEEE binary16 exactly, subnormals, infinities and NaN included.
+R-903 (MUST): Reject unsupported types, element counts that do not fill whole blocks and payloads of the wrong size.
+</contract_rules>

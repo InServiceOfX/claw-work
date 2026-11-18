@@ -3,7 +3,7 @@ name = "claw-weight-space"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Auditable copy-only BF16 weight edits and local paired inference experiments"
+description = "Auditable weight edits, CUDA C++ weight-space computation and local paired inference experiments"
 
 [dependencies]
 anyhow = "1"
@@ -14,6 +14,10 @@ sha2 = "0.10"
 zip = { version = "2.4", default-features = false, features = ["deflate"] }
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }
 tempfile = "3"
+
+[features]
+# CUDA C++ kernels in cuda/ (requires nvcc and CMake).
+cuda = []
 
 [[bin]]
 name = "claw-wsp"

@@ -450,18 +450,44 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
         ar.len() == cases.len() && br.len() == cases.len() && !ar.is_empty(),
         "missing/extra outcome rows"
     );
-    let mut differences = Vec::new();
-    let (mut wins, mut losses) = (0usize, 0usize);
+    let mut left_correct = Vec::new();
+    let mut right_correct = Vec::new();
     for (i, ((x, y), case)) in ar.iter().zip(&br).zip(cases).enumerate() {
         ensure!(
             x.id == y.id && x.id == case.id && x.seed == y.seed && x.seed == a.seed + i as u32,
             "mismatched case identity/order"
         );
-        let (x, y) = (
-            x.correct && x.error.is_none(),
-            y.correct && y.error.is_none(),
-        );
-        let d = i32::from(y) - i32::from(x);
+        left_correct.push(x.correct && x.error.is_none());
+        right_correct.push(y.correct && y.error.is_none());
+    }
+    let stats = paired_statistics(&left_correct, &right_correct)?;
+    Ok(
+        json!({"left":a.arm,"right":b.arm,"n":stats.n,"left_summary":summarize(&ar),"right_summary":summarize(&br),"rescued":stats.rescued,"regressed":stats.regressed,"paired_accuracy_difference":stats.difference,"paired_bootstrap_95_percentile":stats.bootstrap_95,"mcnemar_exact_two_sided_p":stats.mcnemar_p,"caveat":"Small synthetic suite; errors remain incorrect outcomes; no benchmark or broad capability claim."}),
+    )
+}
+
+/// Paired binary outcomes: rescued (left wrong, right right), regressed,
+/// mean difference, fixed-seed 10,000-resample percentile bootstrap and exact
+/// two-sided McNemar p.
+#[derive(Debug, Clone, Serialize)]
+pub struct PairedStatistics {
+    pub n: usize,
+    pub rescued: usize,
+    pub regressed: usize,
+    pub difference: f64,
+    pub bootstrap_95: [f64; 2],
+    pub mcnemar_p: f64,
+}
+
+pub fn paired_statistics(left: &[bool], right: &[bool]) -> Result<PairedStatistics> {
+    ensure!(
+        left.len() == right.len() && !left.is_empty(),
+        "paired outcomes must be nonempty and equal in length"
+    );
+    let mut differences = Vec::with_capacity(left.len());
+    let (mut wins, mut losses) = (0usize, 0usize);
+    for (x, y) in left.iter().zip(right) {
+        let d = i32::from(*y) - i32::from(*x);
         if d > 0 {
             wins += 1;
         }
@@ -490,7 +516,12 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
         term *= ((discordant - k + 1) as f64) / (k as f64);
         tail += term;
     }
-    Ok(
-        json!({"left":a.arm,"right":b.arm,"n":n,"left_summary":summarize(&ar),"right_summary":summarize(&br),"rescued":wins,"regressed":losses,"paired_accuracy_difference":difference,"paired_bootstrap_95_percentile":[samples[249],samples[9749]],"mcnemar_exact_two_sided_p":(2.*tail).min(1.),"caveat":"Small synthetic suite; errors remain incorrect outcomes; no benchmark or broad capability claim."}),
-    )
+    Ok(PairedStatistics {
+        n,
+        rescued: wins,
+        regressed: losses,
+        difference,
+        bootstrap_95: [samples[249], samples[9749]],
+        mcnemar_p: (2. * tail).min(1.),
+    })
 }

@@ -1,0 +1,6 @@
+% Rust GGUF copy with selected tensors replaced by FP32 payloads, and an independent audit.
+<contract_rules>
+R-1101 (MUST): Copy the metadata section byte for byte; keep descriptor order, names and shapes; change only the replaced tensors' type (to F32) and the offsets that move; copy every other payload byte for byte.
+R-1102 (MUST): Refuse existing outputs, outputs inside Git checkouts, wrong value counts, nonfinite values and unknown tensor names.
+R-1103 (MUST): The audit re-reads both files and fails on any change to metadata, descriptors, unreplaced payloads, replacement hashes or trailing bytes.
+</contract_rules>

@@ -28,6 +28,28 @@ workload; it does not establish an overall advantage for editing or reproduce
 MATH-500/GSM8K. All 90 frozen outputs passed independent arithmetic, grading and
 request checks. The source model remained unchanged.
 
+## Phase 2: discovering an edit (Qwen3.8-9B, Yang–Mills referee)
+
+Phase 2 finds an edit instead of replaying one: a "reasons too briefly"
+direction from the model's own referee answers on one set of proofs, the heads
+that write along it, and a projection of those heads' output columns, tested
+on held-out proofs against an unedited control and a prompt-only control. Our
+GPU code is CUDA C++ in [`cuda/`](cuda/) (dequantization, projections, token
+sums), called from Rust (feature `cuda`) and from the C++ capture tool in
+[`capture/`](capture/), which links a pinned llama.cpp. Design, pre-registered
+protocol and verification: [docs/PHASE2.md](docs/PHASE2.md). Runbook:
+[scripts/referee-experiment.sh](scripts/referee-experiment.sh). Case files come
+from the mathphysics repository (`docs/plans/yang-mills-mass-gap/bin/ym-micro
+export-cases`, packet YM-T16).
+
+```sh
+cargo build --release --locked --features cuda      # needs nvcc and CMake
+cargo test --release --locked --features cuda       # includes CUDA-vs-CPU bitwise tests
+cmake -S capture -B target/capture -DLLAMA_CPP_DIR=<llama.cpp at c060ca974> \
+      -DLLAMA_CPP_BUILD=<its build with -DGGML_CUDA=ON -DBUILD_SHARED_LIBS=ON>
+cmake --build target/capture
+```
+
 ## Build and test
 
 On Linux with Rust/Cargo:

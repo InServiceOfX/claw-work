@@ -1,0 +1,8 @@
+% Rust discovery of a "reasons too briefly" direction and of the heads that write along it, from captured activations; and the control/edited checkpoint pair.
+<contract_rules>
+R-1301 (MUST): Read the capture file format exactly as documented in src/discovery.rs; reject trailing bytes, nonfinite values and mismatched record lists or span lengths.
+R-1302 (MUST): Contrast within a case (shorter half versus longer half of its samples by reasoning tokens) and average over cases; report each layer's direction norm and the cosine between directions from two disjoint halves of the cases.
+R-1303 (MUST): Score every attention and linear-attention head by its mean write along the short direction over short samples; select the top pre-registered fraction with positive score; never use held-out cases.
+R-1304 (MUST): Build control.gguf (planned tensors dequantized, unedited) and edited.gguf (same, projected) from one plan computed for the same checkpoint hash; GPU results must equal the CPU reference bit for bit; only selected columns may change; audit both files.
+R-1305 (MUST): Report the gate statistics (does a missed planted error go with shorter reasoning within a case) before any edit is evaluated.
+</contract_rules>

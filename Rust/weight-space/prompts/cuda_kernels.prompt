@@ -1,0 +1,7 @@
+% CUDA C++ static library (cuda/) with a C ABI: dequantization, column inner products, column projections and masked token sums. Safe Rust wrappers in src/cuda.rs (feature "cuda").
+<contract_rules>
+R-1001 (MUST): All GPU computation of this project is CUDA C++. Rust calls it through src/cuda.rs only.
+R-1002 (MUST): Use round-to-nearest intrinsics and --fmad=false so every result equals the sequential CPU reference (src/quant.rs, src/projection.rs) bit for bit; tests compare them on random inputs and on real checkpoint tensors.
+R-1003 (MUST): Validate sizes, pointers, distinct in-range column indices; return a nonzero status with a thread-local message instead of aborting.
+R-1004 (MUST NOT): Write unselected columns or allocate more than the inputs require.
+</contract_rules>

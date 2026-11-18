@@ -18,6 +18,8 @@ pub struct Tensor {
     pub storage_type: u32,
     pub offset: u64,
     pub span: u64,
+    /// Position of this tensor's descriptor in the GGUF tensor table.
+    pub index: usize,
 }
 impl Tensor {
     pub fn bf16_len(&self) -> Result<u64> {
@@ -31,6 +33,25 @@ impl Tensor {
             n.checked_mul(*d).context("tensor size overflow")
         })
     }
+    pub fn elements(&self) -> Result<u64> {
+        self.dimensions.iter().try_fold(1u64, |n, d| {
+            n.checked_mul(*d).context("tensor size overflow")
+        })
+    }
+    /// Payload size for supported storage types (F32, F16, BF16, Q8_0, Q5_K, Q6_K).
+    pub fn data_bytes(&self) -> Result<u64> {
+        crate::quant::storage_bytes(self.storage_type, self.elements()?)
+            .with_context(|| format!("tensor {}", self.name))
+    }
+    /// (rows, columns) of a 2-D tensor in output-major order: GGUF ne0 is the
+    /// fastest (input) axis, so columns = ne0 and rows = ne1.
+    pub fn matrix_shape(&self) -> Result<(usize, usize)> {
+        ensure!(self.dimensions.len() == 2, "{} is not a matrix", self.name);
+        Ok((
+            usize::try_from(self.dimensions[1])?,
+            usize::try_from(self.dimensions[0])?,
+        ))
+    }
 }
 #[derive(Debug, Serialize)]
 pub struct Gguf {
@@ -38,6 +59,8 @@ pub struct Gguf {
     pub alignment: u64,
     pub data_start: u64,
     pub file_len: u64,
+    /// Byte offset where the tensor descriptor table begins (end of metadata).
+    pub table_start: u64,
     pub tensors: Vec<Tensor>,
 }
 
@@ -164,9 +187,10 @@ impl Gguf {
             alignment.is_power_of_two() && alignment <= 4096,
             "invalid GGUF alignment"
         );
+        let table_start = p.r.stream_position()?;
         let mut tensors = Vec::with_capacity(nt as usize);
         let mut names = HashSet::new();
-        for _ in 0..nt {
+        for index in 0..nt as usize {
             let name = p.string(true)?;
             ensure!(
                 !name.is_empty() && names.insert(name.clone()),
@@ -195,6 +219,7 @@ impl Gguf {
                 storage_type,
                 offset,
                 span: 0,
+                index,
             });
         }
         let pos = p.r.stream_position()?;
@@ -221,15 +246,7 @@ impl Gguf {
             );
             tensors[i].offset = start;
             tensors[i].span = end - start;
-            let width = match tensors[i].storage_type {
-                0 => Some(4),
-                1 | 30 => Some(2),
-                _ => None,
-            };
-            if let Some(width) = width {
-                let bytes = tensors[i].dimensions.iter().try_fold(width, |n: u64, d| {
-                    n.checked_mul(*d).context("tensor size overflow")
-                })?;
+            if let Ok(bytes) = tensors[i].data_bytes() {
                 ensure!(bytes <= tensors[i].span, "overlapping/truncated tensor");
             }
         }
@@ -238,6 +255,7 @@ impl Gguf {
             alignment,
             data_start,
             file_len: len,
+            table_start,
             tensors,
         })
     }
@@ -246,6 +264,22 @@ impl Gguf {
             .iter()
             .find(|t| t.name == name)
             .with_context(|| format!("missing tensor {name}"))
+    }
+    /// Raw payload bytes of a supported tensor (at most 1 GiB).
+    pub fn read_data(&self, path: &Path, t: &Tensor) -> Result<Vec<u8>> {
+        let n = t.data_bytes()?;
+        ensure!(n <= 1 << 30 && n <= t.span, "tensor read limit");
+        let mut f = File::open(path)?;
+        f.seek(SeekFrom::Start(t.offset))?;
+        let mut b = vec![0; n as usize];
+        f.read_exact(&mut b)?;
+        Ok(b)
+    }
+    /// Tensors in descriptor-table order.
+    pub fn table_order(&self) -> Vec<&Tensor> {
+        let mut v: Vec<&Tensor> = self.tensors.iter().collect();
+        v.sort_by_key(|t| t.index);
+        v
     }
     pub fn read_bf16(&self, path: &Path, t: &Tensor) -> Result<Vec<u8>> {
         let n = t.bf16_len()?;
