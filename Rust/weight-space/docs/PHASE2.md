@@ -126,7 +126,76 @@ Exploratory analysis, decided after seeing the data:
 The capture, edit discovery and held-out arms run unchanged, as
 pre-registered.
 
+## Discovered edit
+
+The edit changes 36 of the 896 heads (4%) across 19 tensors:
+
+- 10 of the 16 heads of `blk.31.attn_output`, the last attention layer.
+- One head each in `blk.3`, `blk.7` and `blk.27` `attn_output`.
+- 23 heads of DeltaNet `ssm_out`, mostly in layers 20–30.
+
+The per-layer directions are stable: the cosine between directions computed
+from the two halves of the cases is 0.89 to 0.96. Both checkpoints passed the
+audit (2026-11-18T12:40Z).
+
+## Held-out result (2026-11-19, 3 × 86 answers, 0 protocol errors)
+
+The held-out set has 29 mutants and 14 originals, with 2 samples each.
+
+| | control | edited | prompt |
+|---|---|---|---|
+| Primary: located or passed | 39/86 | 46/86 | 48/86 |
+| Mutants located | 29/58 | 37/58 | 30/58 |
+| Mutants passed as CORRECT | 7 | 1 | 10 |
+| Mutants flagged at the wrong step | 17 | 7 | 16 |
+| Originals passed | 10/28 | 9/28 | 18/28 |
+| False alarms on originals | 11 | 8 | 6 |
+| Answers that hit the cap | 12 | 25 | 7 |
+| Mean reasoning tokens, answers below the cap | 5,615 | 8,104 | 4,854 |
+
+**Edited against control.** Primary outcome +8 points (17 rescued, 10
+regressed; McNemar p = 0.25; bootstrap 95% interval −3 to +20 points). Mutants
+located +14 points (15 rescued, 7 regressed; p = 0.13; interval −2 to +29). By
+case:
+
+- Primary outcome: the edit did better on 11 cases and worse on 6 (sign test
+  p = 0.33).
+- Mutants located: better on 9, worse on 3 (p = 0.15).
+
+**Not significant at the pre-registered level.**
+
+**Prompt against control.** Primary outcome +10 points (14 rescued, 5
+regressed; McNemar p = 0.064; interval +1 to +20; by case 13 better, 5 worse,
+p = 0.10). Almost all of the gain is on originals; mutants located are
+unchanged (30 against 29).
+
+**Edited against prompt.** On mutants located, the edit alone succeeded on 13
+attempts and the prompt alone on 6 (p = 0.17). On the primary outcome, 13
+against 15 (p = 0.85).
+
+**Reading.**
+
+- The edit does what it was built to do. Reasoning on answers below the cap is
+  44% longer, and the model almost stops passing mutants: 1 passed as CORRECT,
+  against 7.
+- The cost is truncation. Cap hits doubled, and originals are not helped.
+- Among mutant answers that reached a verdict, the edited model located 37 of
+  45, against 29 of 53 for control. That figure conditions on not hitting the
+  cap, which the edit changes, so it is descriptive only.
+- The prompt works by another route. Reasoning is no longer, and the gain is
+  fewer false alarms on originals.
+- Neither difference is established with 29 + 14 cases. The two might
+  combine: the edit on mutants, the prompt on originals.
+
+Not pre-registered, so a new run is needed for each:
+
+1. A higher cap (or context) for the edited model.
+2. The edit and the prompt together.
+3. Alpha below 1.
+
 ## Not done
 
-The held-out result is still running. Steering by runtime activation addition (a cheaper test of the
+Steering by runtime activation addition, a cheaper test of the direction
+before editing, is not implemented. The held-out effects need more cases or
+samples before any claim is made. Steering by runtime activation addition (a cheaper test of the
 direction before editing) is not implemented.
