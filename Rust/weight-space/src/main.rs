@@ -145,6 +145,21 @@ enum Command {
         right: PathBuf,
         #[arg(long)]
         output: Option<PathBuf>,
+        /// The runs use different models (and so different `</think>` tokens and tool builds); cases,
+        /// seeds, sampling, cap, context and runtime image must still match.
+        #[arg(long)]
+        cross_model: bool,
+    },
+    /// Re-grade a finished referee run, splitting each answer at the `</think>` token.
+    RefereeRegrade {
+        #[arg(long)]
+        run: PathBuf,
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        #[command(flatten)]
+        backend: Backend,
     },
     /// Token-ID input for the C++ capture tool, from referee runs.
     CaptureInput {
@@ -332,12 +347,19 @@ fn main() -> Result<()> {
                 "referee run contains infrastructure/protocol errors; inspect retained results"
             );
         }
+        Command::RefereeRegrade {
+            run,
+            model,
+            output,
+            backend,
+        } => print(&referee::regrade(&run, &model, &output, backend.config())?)?,
         Command::RefereeCompare {
             left,
             right,
             output,
+            cross_model,
         } => {
-            let result = referee::compare(&left, &right)?;
+            let result = referee::compare(&left, &right, cross_model)?;
             if let Some(out) = output {
                 write_json_new(&out, &result)?;
             }

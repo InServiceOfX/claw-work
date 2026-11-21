@@ -180,6 +180,35 @@ pub fn grade(
     (flagged, located, correct)
 }
 
+fn detokenize(client: &reqwest::blocking::Client, url: &str, tokens: &[u32]) -> Result<String> {
+    let value = read_json_response(
+        client
+            .post(format!("{url}/detokenize"))
+            .json(&json!({"tokens": tokens}))
+            .send()?,
+    )?;
+    Ok(value["content"].as_str().context("detokenize response lacks content")?.to_string())
+}
+
+/// Verdict and step from one generation. The answer is the text after `</think>`. Some models
+/// (Phi-4-reasoning-plus) emit `</think>` as a special token that the server leaves out of the
+/// returned text; the answer is then the detokenized tokens after its first occurrence.
+fn answer_from(
+    client: &reqwest::blocking::Client,
+    url: &str,
+    content: &str,
+    generated: &[u32],
+    think_end: u32,
+) -> Result<(Option<Verdict>, Option<u32>)> {
+    if content.contains("</think>") {
+        return Ok(parse_answer(content, true));
+    }
+    match generated.iter().position(|t| *t == think_end) {
+        Some(p) => Ok(parse_answer(&detokenize(client, url, &generated[p + 1..])?, false)),
+        None => Ok((None, None)),
+    }
+}
+
 fn tokenize(client: &reqwest::blocking::Client, url: &str, content: &str) -> Result<Vec<u32>> {
     let value = read_json_response(
         client
@@ -326,7 +355,13 @@ pub fn run(
                     .position(|t| *t == settings.think_end_token)
                     .unwrap_or(item.generated_tokens.len());
                 item.thinking_closed = item.reasoning_tokens < item.generated_tokens.len();
-                let (verdict, step) = parse_answer(&item.content, true);
+                let (verdict, step) = answer_from(
+                    &client,
+                    &server.url,
+                    &item.content,
+                    &item.generated_tokens,
+                    settings.think_end_token,
+                )?;
                 item.verdict = verdict;
                 item.step = step;
                 (item.flagged, item.located, item.correct) = grade(case, verdict, step);
@@ -363,6 +398,55 @@ pub fn run(
     let summary = summarize(&cases, &outcomes);
     write_json_new(&out.join("summary.json"), &summary)?;
     Ok(summary)
+}
+
+/// Re-grade a finished run with `answer_from` (token-position split), without generating anything.
+/// Writes `settings.json` (unchanged apart from the tool hash), `cases.json`, `results.jsonl`,
+/// `summary.json` and `regrade.json` into the fresh directory `out`.
+pub fn regrade(run_dir: &Path, model: &Path, out: &Path, cfg: ServerConfig) -> Result<Value> {
+    crate::ensure_external_output(out)?;
+    let mut settings: RefereeSettings = serde_json::from_reader(File::open(run_dir.join("settings.json"))?)?;
+    ensure!(hash_file(model)? == settings.model_sha256, "model differs from the run's model");
+    let cases: Vec<RefereeCase> = serde_json::from_reader(File::open(run_dir.join("cases.json"))?)?;
+    ensure!(hash_bytes(&serde_json::to_vec(&cases)?) == settings.case_sha256, "case file hash mismatch");
+    let by_id: BTreeMap<String, RefereeCase> = cases.iter().map(|c| (c.id.clone(), c.clone())).collect();
+    let mut items = read_outcomes(run_dir)?;
+    fs::create_dir(out).context("regrade output directory must be fresh")?;
+    let server = OwnedServer::start(model, &out.join("server.log"), &cfg)?;
+    let client = local_client(600)?;
+    let think_end = tokenize(&client, &server.url, "</think>")?;
+    ensure!(think_end == vec![settings.think_end_token], "</think> token differs from the run's");
+    let mut changed = 0;
+    for item in items.iter_mut() {
+        if item.error.is_some() {
+            continue;
+        }
+        let case = by_id.get(&item.case_id).context("result for an unknown case")?;
+        let (verdict, step) =
+            answer_from(&client, &server.url, &item.content, &item.generated_tokens, settings.think_end_token)?;
+        if verdict != item.verdict || step != item.step {
+            changed += 1;
+        }
+        item.verdict = verdict;
+        item.step = step;
+        (item.flagged, item.located, item.correct) = grade(case, verdict, step);
+    }
+    drop(server);
+    let original_tool = settings.tool_sha256.clone();
+    settings.tool_sha256 = hash_file(&std::env::current_exe()?)?;
+    write_json_new(&out.join("settings.json"), &settings)?;
+    write_json_new(&out.join("cases.json"), &cases)?;
+    let mut results = OpenOptions::new().write(true).create_new(true).open(out.join("results.jsonl"))?;
+    for item in &items {
+        serde_json::to_writer(&mut results, item)?;
+        results.write_all(b"\n")?;
+    }
+    let summary = summarize(&cases, &items);
+    write_json_new(&out.join("summary.json"), &summary)?;
+    let note = json!({"source_run": run_dir, "generating_tool_sha256": original_tool, "rows_changed": changed,
+                      "method": "answer = text after </think>, or the detokenized tokens after the </think> token"});
+    write_json_new(&out.join("regrade.json"), &note)?;
+    Ok(json!({"summary": summary, "regrade": note}))
 }
 
 pub fn read_outcomes(dir: &Path) -> Result<Vec<RefereeOutcome>> {
@@ -408,7 +492,7 @@ pub fn summarize(cases: &[RefereeCase], items: &[RefereeOutcome]) -> Value {
 }
 
 /// Paired comparison of two runs over the same cases, samples and seeds.
-pub fn compare(left: &Path, right: &Path) -> Result<Value> {
+pub fn compare(left: &Path, right: &Path, cross_model: bool) -> Result<Value> {
     let read = |p: &Path| -> Result<RefereeSettings> {
         Ok(serde_json::from_reader(File::open(
             p.join("settings.json"),
@@ -426,8 +510,7 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
             && a.samples == b.samples
             && a.seed == b.seed
             && a.max_tokens == b.max_tokens
-            && a.tool_sha256 == b.tool_sha256
-            && a.think_end_token == b.think_end_token,
+            && (cross_model || (a.tool_sha256 == b.tool_sha256 && a.think_end_token == b.think_end_token)),
         "mismatched cases, sampling or tool"
     );
     ensure!(
@@ -445,7 +528,9 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
             "undeclared prompt change"
         );
     }
-    if (a.arm == "edit") == (b.arm == "edit") {
+    if cross_model {
+        ensure!(a.model_sha256 != b.model_sha256, "--cross-model given for runs of the same model");
+    } else if (a.arm == "edit") == (b.arm == "edit") {
         ensure!(a.model_sha256 == b.model_sha256, "control weights differ");
     } else {
         ensure!(
@@ -495,6 +580,7 @@ pub fn compare(left: &Path, right: &Path) -> Result<Value> {
         "mutants_located": located,
         "left_summary": summarize(&cases, &ar),
         "right_summary": summarize(&cases, &br),
+        "cross_model": cross_model,
         "caveat": "Samples of one case share a proof and are not independent; the bootstrap and McNemar treat attempts as independent pairs and overstate certainty. Report per-case results too."
     }))
 }
