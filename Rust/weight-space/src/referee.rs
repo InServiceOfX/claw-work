@@ -264,8 +264,11 @@ pub fn run(
                 let prompt = rendered["prompt"]
                     .as_str()
                     .context("template response lacks prompt")?;
-                let tail = prompt
-                    .rsplit_once("<|im_start|>assistant")
+                // ChatML (Qwen) or Phi-style turn tags; the generation prompt must end the rendered prompt.
+                let tail = ["<|im_start|>assistant", "<|assistant|>"]
+                    .iter()
+                    .filter_map(|marker| prompt.rsplit_once(marker).map(|(head, tail)| (head.len(), tail)))
+                    .max_by_key(|(at, _)| *at)
                     .context("unsupported chat template")?
                     .1;
                 ensure!(!tail.contains("</think>"), "template disabled thinking");
