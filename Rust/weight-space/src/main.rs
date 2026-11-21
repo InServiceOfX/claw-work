@@ -34,6 +34,9 @@ struct Backend {
     port: u16,
     #[arg(long, default_value_t = 40960)]
     context: usize,
+    /// KV-cache type (q8_0, q4_0, ...); omitted keeps llama.cpp's default f16, as every earlier run used.
+    #[arg(long)]
+    cache_type: Option<String>,
 }
 impl Backend {
     fn config(self) -> ServerConfig {
@@ -42,6 +45,7 @@ impl Backend {
             gpu: self.gpu,
             port: self.port,
             context: self.context,
+            cache_type: self.cache_type,
         }
     }
 }

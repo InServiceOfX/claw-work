@@ -24,6 +24,7 @@ fn fixture(root: &Path, arm: &str, correct: &[bool], errors: &[bool]) {
             gpu: "test".into(),
             port: 8097,
             context: 40960,
+            cache_type: None,
         },
         protocol: "test".into(),
     };

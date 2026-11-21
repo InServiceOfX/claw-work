@@ -13,6 +13,9 @@ pub struct ServerConfig {
     pub gpu: String,
     pub port: u16,
     pub context: usize,
+    /// KV-cache type for both K and V (llama.cpp `--cache-type-k/-v`); `None` keeps llama.cpp's f16.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cache_type: Option<String>,
 }
 pub struct OwnedServer {
     child: Child,
@@ -131,6 +134,7 @@ impl OwnedServer {
                 "none",
                 "--no-context-shift",
             ])
+            .args(cfg.cache_type.iter().flat_map(|t| ["--cache-type-k".to_string(), t.clone(), "--cache-type-v".to_string(), t.clone()]))
             .stdin(Stdio::null())
             .stdout(Stdio::from(output.try_clone()?))
             .stderr(Stdio::from(output))
