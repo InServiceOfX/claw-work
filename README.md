@@ -34,6 +34,10 @@ and [public/privacy boundary](PRIVACY.md).
   local GGUF open-weight models natively on Apple Silicon (Metal), resolved from the
   HuggingFace hub cache, behind OpenAI- and Anthropic-compatible APIs. Includes the
   `llama-cpp-macos` skill for connecting Claude Code, Codex, Grok Build, Hermes and pi.
+- [ocr-compare](Tools/ocr-compare/README.md): PDF to LaTeX/markdown with two local
+  open-weight OCR models (Marker + Nougat) on an NVIDIA GPU, reconciled equation by
+  equation, plus the `bookreview/` runbook for checking scanned textbooks against the page.
+  Moved here from Monoclaw on 2026-11-28.
 - Short-form video (faceless TikTok, Reels, Shorts), moved here from Monoclaw on
   2026-11-14. Two skills, installed with `skills/install-shortform-skills.sh` for
   Claude Code, Codex, Grok Build, Hermes and Pi:
