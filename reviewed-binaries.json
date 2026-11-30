@@ -1489,6 +1489,71 @@
       "sha256": "d80e5ac62db7a9bc5a3be7df71fd57de57113c1ec7ce2e61907fe7fcbb68a511",
       "max_bytes": 3036,
       "note": "Existing public Personal Files folder/star app icon derived from the tracked SVG; reviewed PNG format and no embedded text, EXIF or personal metadata."
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/001.0s.jpg": {
+      "sha256": "dd8b608af881e8711bc0ef06a95a19be6c42fe8be25f9bdafad60718f8dcc084",
+      "max_bytes": 65125,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/018.5s.jpg": {
+      "sha256": "9394f2c9cd0b3a337bf7ee5b954e1715d1cc01d4df333755899ba9f25e3ac393",
+      "max_bytes": 75297,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/040.0s.jpg": {
+      "sha256": "cebfc7faf12ffad81c1dd6ca7dc0e98dbb130a2786654879036290018176411d",
+      "max_bytes": 86657,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/043.5s.jpg": {
+      "sha256": "e41bc263c52f3e595628ed797d841e087b85f6f8182e8697064d3edc9eaf5376",
+      "max_bytes": 62506,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/067.5s.jpg": {
+      "sha256": "eb9fd43993957caa92797cacac6ea5a93679ca634b210153d8aa1311d5cc65f7",
+      "max_bytes": 68527,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/117.0s.jpg": {
+      "sha256": "b0768cb19cf6f1b55a06353355691ee65e6a45ca1a5a1a84fc4e4bfd8f02e64e",
+      "max_bytes": 68674,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/125.0s.jpg": {
+      "sha256": "974e70833fdbb3e4aed3316dc1577e8e1c06a5bc22dc0728eb97dc75088dfe2a",
+      "max_bytes": 74065,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/148.0s.jpg": {
+      "sha256": "61884d780d19880e5b892608b1ed31f42bfd22fc6fd0ef902ab11836e5d1499c",
+      "max_bytes": 71908,
+      "note": "Public TikTok research frame with the Amazon tracking fields masked"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/195.0s.jpg": {
+      "sha256": "34b1412bb1ae60b893bba3bc64f3aa3f2c39dede63eb95cbed4243de640a0020",
+      "max_bytes": 73459,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/200.0s.jpg": {
+      "sha256": "461cd6fcb437c29be590bd65119bf6920b6550f28b55a9459e13e1199539a327",
+      "max_bytes": 73499,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/208.5s.jpg": {
+      "sha256": "825956f2e9b0ca1403102f9352f30cd370593d949f289a533ad32e5e0d11547d",
+      "max_bytes": 63112,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/242.5s.jpg": {
+      "sha256": "9fb962a752c84561cf3a8dea1c82678e40e52e4fe2591c592a31faa1a11c484a",
+      "max_bytes": 63219,
+      "note": "Public TikTok research frame"
+    },
+    "docs/shortform/tiktok/mikeymikeymotorbikey-7703370088216268063/screenshots/355.0s.jpg": {
+      "sha256": "441b783ab22f8aa1129e9d57105c4f10c110ce759b141021172048ce0c325c10",
+      "max_bytes": 63811,
+      "note": "Public TikTok research frame"
     }
   }
 }

@@ -1,0 +1,202 @@
+# Audio transcript for the October creator earnings breakdown
+
+[Source video by @mikeymikeymotorbikey](https://www.tiktok.com/@mikeymikeymotorbikey/video/7703370088216268063)
+
+English machine transcript from the MP4 audio using local MLX Whisper Small.
+Segment timings are approximate. Trybe, TrybeDaily and EverySqueeze use their
+on-screen spelling. Brackets flag an uncertain product name. Spoken figures
+follow the audio transcription. See the [analysis](README.md) for the overlays.
+
+- `[00:00.000 – 00:03.080]` I made $223,000 in the month of October.
+- `[00:03.080 – 00:05.600]` I'm gonna show you exactly where I earned all of that money
+- `[00:05.600 – 00:07.920]` and how I did it so you can copy me.
+- `[00:07.920 – 00:10.560]` $136,000 of that came from TikTok Shop.
+- `[00:10.560 – 00:12.160]` $30,000 came from Trybe.
+- `[00:12.160 – 00:14.600]` $15,000 came from Amazon.
+- `[00:14.600 – 00:17.280]` $23,000 of that came from Usage Rights.
+- `[00:17.280 – 00:19.680]` And $18,000 of that came from Retainers.
+- `[00:19.680 – 00:21.480]` If you're new here, hi, I'm Mikey.
+- `[00:21.480 – 00:23.700]` I went to school for engineering five years ago,
+- `[00:23.700 – 00:25.840]` had a corporate job for five years,
+- `[00:25.840 – 00:27.480]` and I just started making content
+- `[00:27.480 – 00:29.800]` and making money online a little over a year ago.
+- `[00:29.800 – 00:32.400]` I worked full-time in big tech while doing content
+- `[00:32.400 – 00:33.680]` on the side for about a year
+- `[00:33.680 – 00:37.120]` before I quit my full-time job and went all in on content.
+- `[00:37.120 – 00:38.880]` The first and biggest bucket is TikTok.
+- `[00:38.880 – 00:41.840]` I changed two things heading into Q4 and they worked.
+- `[00:41.840 – 00:43.200]` Number one, and it seems obvious,
+- `[00:43.200 – 00:45.360]` I increased my volume and squashed
+- `[00:45.360 – 00:46.480]` my limiting beliefs on that.
+- `[00:46.480 – 00:47.880]` I've been telling myself for over a year
+- `[00:47.880 – 00:49.760]` that I'm not creative in my mornings.
+- `[00:49.760 – 00:53.020]` So typically I would start creating content around 11
+- `[00:53.020 – 00:53.880]` or even noon.
+- `[00:53.880 – 00:54.720]` That's ridiculous.
+- `[00:54.720 – 00:56.120]` There's so many different kinds of ads
+- `[00:56.120 – 00:57.680]` where I don't need to be super energetic
+- `[00:57.680 – 00:59.880]` or talking super fast early in my morning
+- `[00:59.880 – 01:01.000]` and I can still get work done.
+- `[01:01.000 – 01:01.840]` Halfway through September,
+- `[01:01.840 – 01:03.680]` I started to wake up at seven or eight a.m.
+- `[01:03.680 – 01:05.440]` and I would have five videos done
+- `[01:05.440 – 01:06.720]` before I even had breakfast.
+- `[01:06.720 – 01:09.480]` The second thing I changed is the ratio of hero products
+- `[01:09.480 – 01:11.800]` to non-hero products in my daily routine.
+- `[01:11.800 – 01:14.680]` Before, about 50% of my time was going towards products
+- `[01:14.680 – 01:15.680]` that were already selling
+- `[01:15.680 – 01:17.740]` and then I would spend a ton of time experimenting
+- `[01:17.740 – 01:19.120]` with a bunch of different products.
+- `[01:19.120 – 01:20.600]` This last month, if you go to my pages,
+- `[01:20.600 – 01:23.220]` you will see I straight up spammed the same products
+- `[01:23.220 – 01:24.280]` over and over and over again.
+- `[01:24.280 – 01:25.320]` If it's selling for me,
+- `[01:25.360 – 01:28.200]` I was gonna make at least one video every single day.
+- `[01:28.200 – 01:30.160]` And for those of you who do not have a hero product
+- `[01:30.160 – 01:31.120]` right now, do this.
+- `[01:31.120 – 01:32.760]` Find very high performing creators
+- `[01:32.760 – 01:34.960]` in your niche or category, go to their page,
+- `[01:34.960 – 01:36.560]` look at the products that they're promoting,
+- `[01:36.560 – 01:38.600]` see if those products have adequate stock.
+- `[01:38.600 – 01:40.320]` I'm talking more than two, three,
+- `[01:40.320 – 01:42.660]` 4,000 units in stock and buy them.
+- `[01:42.660 – 01:45.400]` Do not request samples, buy them tonight, buy them, invest.
+- `[01:45.400 – 01:47.280]` If you suck at promoting those kinds of products,
+- `[01:47.280 – 01:48.280]` don't suck in a week.
+- `[01:48.280 – 01:50.360]` Buy them right now, get them in and focus
+- `[01:50.360 – 01:52.400]` on making good ads on products like that
+- `[01:52.440 – 01:53.760]` because they have high ad spend
+- `[01:53.760 – 01:55.680]` and they can give you 10K days.
+- `[01:55.680 – 01:56.640]` Next, Trybe.
+- `[01:56.640 – 01:57.800]` I made 30 grand on Trybe.
+- `[01:57.800 – 02:00.320]` There's people making over six figures every month on Trybe.
+- `[02:00.320 – 02:01.940]` So I am not a top performer over there,
+- `[02:01.940 – 02:03.760]` but if I wanted to be, this is what I would do.
+- `[02:03.760 – 02:05.920]` I would use tools like TrybeDaily to identify
+- `[02:05.920 – 02:08.520]` one to three brands that have good reputations,
+- `[02:08.520 – 02:10.840]` high ad spend and products that you resonate with.
+- `[02:10.840 – 02:13.080]` And I would create three to five videos
+- `[02:13.080 – 02:14.400]` for those brands daily.
+- `[02:14.400 – 02:16.600]` My iteration techniques would be no different on Trybe
+- `[02:16.600 – 02:17.440]` than they are on TikTok.
+- `[02:17.440 – 02:19.400]` I would identify what's working for the top creators.
+- `[02:19.400 – 02:21.000]` I would bring those hooks,
+- `[02:21.000 – 02:23.560]` illustrative hooks in particular to my products
+- `[02:23.560 – 02:24.520]` and be creative about it.
+- `[02:24.520 – 02:25.520]` Next up, Amazon.
+- `[02:25.520 – 02:27.200]` I cannot believe I made this much money
+- `[02:27.200 – 02:28.040]` on Amazon last month.
+- `[02:28.040 – 02:29.680]` To be clear, this was free money.
+- `[02:29.680 – 02:30.840]` I did no extra work.
+- `[02:30.840 – 02:31.760]` I'm talking zero.
+- `[02:31.760 – 02:33.080]` If you're making content for TikTok
+- `[02:33.080 – 02:34.240]` or for Trybe for that matter
+- `[02:34.240 – 02:36.720]` and you're not repurposing it organically to your socials,
+- `[02:36.720 – 02:38.800]` number one, brands are gonna love you for doing that.
+- `[02:38.800 – 02:40.880]` And number two, you're gonna be juicing that content
+- `[02:40.880 – 02:42.120]` for every last drop,
+- `[02:42.120 – 02:44.680]` which is exactly why we called our software EverySqueeze.
+- `[02:44.680 – 02:45.640]` You should be using this.
+- `[02:45.640 – 02:46.880]` Me and my buddy, Jaren, created this
+- `[02:46.880 – 02:48.320]` so that you can repurpose your content
+- `[02:48.320 – 02:50.600]` and make more money with the content you're already making.
+- `[02:50.600 – 02:53.240]` In the month of October, I made 15 times
+- `[02:53.240 – 02:55.880]` the amount of money I made in September on Amazon
+- `[02:55.880 – 02:56.880]` using EverySqueeze.
+- `[02:56.880 – 02:57.720]` No joke.
+- `[02:57.720 – 02:58.560]` How did I do it?
+- `[02:58.560 – 02:59.400]` Two things.
+- `[02:59.400 – 03:01.400]` Number one, I hired my mom as a VA to use EverySqueeze
+- `[03:01.400 – 03:04.880]` for me in our dedicated VA mode in the software.
+- `[03:04.880 – 03:06.560]` And number two, she made it her job
+- `[03:06.560 – 03:08.720]` to manage the entire thing for me.
+- `[03:08.720 – 03:10.040]` So I did not have to do a thing.
+- `[03:10.040 – 03:13.000]` Guys, I made 15 grand on Amazon last month
+- `[03:13.000 – 03:13.840]` without doing a thing.
+- `[03:13.840 – 03:15.560]` If you wanna use EverySqueeze completely on your own
+- `[03:15.560 – 03:17.960]` without a VA, you can sign up with the link in my BIO.
+- `[03:17.960 – 03:18.800]` It's super easy.
+- `[03:18.800 – 03:19.620]` Everyone's using it.
+- `[03:19.620 – 03:20.460]` People are loving it.
+- `[03:20.460 – 03:22.640]` If you wanna hire a VA that's been already trained
+- `[03:22.640 – 03:25.480]` on EverySqueeze to help you do what my mom is helping me do,
+- `[03:25.480 – 03:27.080]` I also have a link in my BIO.
+- `[03:27.080 – 03:27.920]` It's up to you.
+- `[03:27.920 – 03:28.760]` Next up, usage rights.
+- `[03:28.760 – 03:30.020]` Guys, this is basically rent
+- `[03:30.020 – 03:31.380]` and I'm basically the landlord.
+- `[03:31.380 – 03:33.160]` I recommend you do this now, but months back,
+- `[03:33.160 – 03:35.880]` what I did was I went to all of my key strategic brands
+- `[03:35.880 – 03:37.560]` that I promote well and I pitched them
+- `[03:37.560 – 03:40.380]` on buying my ads for a flat fee for them to use
+- `[03:40.380 – 03:42.880]` and launch as meta ads or YouTube ads
+- `[03:42.880 – 03:45.200]` or Snapchat ads for 30 day increments.
+- `[03:45.200 – 03:46.080]` I get no commission.
+- `[03:46.080 – 03:47.980]` Because I get no commission, they get all the upside
+- `[03:47.980 – 03:48.820]` but I get a flat fee.
+- `[03:48.820 – 03:50.420]` So it's like renting out an apartment.
+- `[03:50.420 – 03:52.600]` If those ads are successful and they make money,
+- `[03:52.600 – 03:54.100]` they're going to want to go back to you
+- `[03:54.100 – 03:55.040]` and continue to pay you.
+- `[03:55.040 – 03:56.960]` So for me at this point, it depends on what ads
+- `[03:56.960 – 03:58.280]` are being renewed for which brands
+- `[03:58.280 – 04:00.800]` but I can expect between 10 and 30 grand every month
+- `[04:00.800 – 04:02.060]` just in rent.
+- `[04:02.060 – 04:03.160]` The final bucket is retainers.
+- `[04:03.160 – 04:04.640]` I made almost 20 grand in retainers
+- `[04:04.640 – 04:07.040]` and I did change something about how I did retainers
+- `[04:07.040 – 04:08.120]` in October and it worked.
+- `[04:08.120 – 04:10.160]` You guys, 90% of the time when you go to a brand
+- `[04:10.160 – 04:13.240]` to get a retainer from them, if it's a good retainer,
+- `[04:13.240 – 04:15.120]` they're usually not gonna have money to invest
+- `[04:15.120 – 04:16.400]` in ads behind your video too
+- `[04:16.400 – 04:17.840]` so that you earn commission on top.
+- `[04:17.840 – 04:20.160]` And for that exact reason, I do not go out
+- `[04:20.160 – 04:22.260]` and get these huge, fat retainers
+- `[04:22.260 – 04:24.060]` so that I have stable income for that month
+- `[04:24.060 – 04:26.140]` because that means I will not be putting my time
+- `[04:26.140 – 04:27.900]` into making videos that could help me earn
+- `[04:27.900 – 04:29.580]` for two, three, four months.
+- `[04:29.580 – 04:30.940]` But I still made money with retainers
+- `[04:30.940 – 04:32.140]` so what did I do specifically?
+- `[04:32.140 – 04:33.700]` Back in September, I made a short list
+- `[04:33.700 – 04:35.900]` of about 10 brands that I knew that I was gonna want
+- `[04:35.900 – 04:37.380]` to promote all throughout October,
+- `[04:37.380 – 04:38.860]` November and December anyway.
+- `[04:38.860 – 04:41.300]` And I approached them on very small flat fee retainers,
+- `[04:41.300 – 04:42.860]` nothing sexy, nothing fancy.
+- `[04:42.860 – 04:45.860]` The highest one that I got I think was 20 videos for 8K.
+- `[04:45.860 – 04:46.820]` That's nothing crazy.
+- `[04:46.820 – 04:49.780]` The lowest one that I got was 10 videos for 2K.
+- `[04:49.780 – 04:51.520]` That's really nothing special at all.
+- `[04:51.520 – 04:53.560]` But I took like four or five of those
+- `[04:53.560 – 04:54.960]` which added up to the amount of money
+- `[04:54.960 – 04:56.920]` that I earned in retainers for the month of October.
+- `[04:56.920 – 05:00.440]` And as a result, now I have 30 videos
+- `[05:00.440 – 05:02.800]` for high performing, high ad spend products
+- `[05:02.800 – 05:05.080]` in circulation heading into November and December.
+- `[05:05.080 – 05:07.200]` A lot of those products were also hero products
+- `[05:07.200 – 05:08.440]` for me all throughout October too
+- `[05:08.440 – 05:10.440]` so it's really just a strategy thing for me.
+- `[05:10.440 – 05:12.520]` Before I shut up, I wanna make something totally clear.
+- `[05:12.520 – 05:16.000]` I am human, I am on the same earth as anyone watching this.
+- `[05:16.000 – 05:19.440]` There is nothing special, nothing special about what I do.
+- `[05:19.440 – 05:20.820]` I don't have a beautiful background
+- `[05:20.820 – 05:22.380]` for these shark products that I promote.
+- `[05:22.380 – 05:24.580]` I'm not a bodybuilder, I barely have time
+- `[05:24.580 – 05:26.660]` to go to the gym anymore and I promote [unclear product name].
+- `[05:26.660 – 05:29.620]` And the vast majority of the GMV I earned on my dog account
+- `[05:29.620 – 05:32.020]` didn't even include my dog in the video.
+- `[05:32.020 – 05:33.300]` Every single one of you watching this
+- `[05:33.300 – 05:35.060]` needs to write a shortlist right now
+- `[05:35.060 – 05:36.900]` heading into November of all of the things
+- `[05:36.900 – 05:38.060]` that you think are holding you back.
+- `[05:38.060 – 05:41.060]` And then you need to label the top of the page distractions.
+- `[05:41.060 – 05:44.620]` Last October I had my first breakthrough month at $15,000.
+- `[05:44.620 – 05:45.700]` I couldn't believe it.
+- `[05:45.700 – 05:47.500]` And I looked at my wife and said there is no reason
+- `[05:47.500 – 05:49.260]` why I can't be a top creator one day too.
+- `[05:49.260 – 05:51.400]` This October I made a quarter million dollars.
+- `[05:51.400 – 05:53.600]` If I can do this, I promise you can too.
+- `[05:53.600 – 05:55.520]` But here's the million dollar question.
+- `[05:56.520 – 05:57.860]` Are you going to do it?

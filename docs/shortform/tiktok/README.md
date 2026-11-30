@@ -20,6 +20,10 @@ YouTube Shorts and the screenshot success criterion are indexed in [../README.md
 | [themekhicarter-7696704990320004366](themekhicarter-7696704990320004366/README.md) | themekhicarter | 2026-10-15 | Building a following: value over virality |
 | [ginyboi-7678511193039981854](ginyboi-7678511193039981854/README.md) | ginyboi | 2026-08-27 | 5-step short-form editing pipeline |
 
+[Mikey’s October creator earnings breakdown](mikeymikeymotorbikey-7703370088216268063/README.md)
+documents a separate November ingest focused on repeatable revenue for
+claw-dj, mathphysics, and aerospace content.
+
 ## How the folder-based ingest was made
 
 1. `yt-dlp --write-info-json` for the video and metadata.
