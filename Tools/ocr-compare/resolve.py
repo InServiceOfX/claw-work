@@ -80,8 +80,10 @@ def find_equation_bbox(page, textpage, tag):
     the rightmost token within its own column on its text line, whereas an inline
     citation has more text to its right. Picks the topmost such label. Returns
     None if not found."""
-    w, _ = page.get_size()
-    mid = w / 2.0
+    # Char boxes are in MediaBox coordinates; the visible page is the CropBox,
+    # which some PDFs offset inside the MediaBox.
+    cb_left, _, cb_right, _ = page.get_cropbox()
+    mid = (cb_left + cb_right) / 2.0
     # all chars on the page, with centers (for the column / line-end test)
     n = textpage.count_chars()
     chars = []
@@ -127,14 +129,16 @@ def render_png(pdf, page_index, scale=2.0, bbox=None,
                pad_above=72, pad_below=36):
     """Render the page (or a tall-padded band around bbox) to PNG bytes.
     bbox is (left, bottom, right, top) in PDF points; we keep full page width
-    and crop a horizontal strip so multi-line equations stay intact."""
+    and crop a horizontal strip so multi-line equations stay intact.
+    bbox comes from pdfium char boxes (MediaBox coordinates); render() crops
+    relative to the CropBox, so shift by the CropBox origin."""
     page = pdf[page_index]
     crop = (0, 0, 0, 0)
     if bbox is not None:
-        w_pts, h_pts = page.get_size()
+        _, cb_bottom, _, cb_top = page.get_cropbox()
         _, y0, _, y1 = bbox
-        bottom_crop = max(0.0, y0 - pad_below)
-        top_crop = max(0.0, h_pts - (y1 + pad_above))
+        bottom_crop = max(0.0, (y0 - cb_bottom) - pad_below)
+        top_crop = max(0.0, cb_top - (y1 + pad_above))
         crop = (0, bottom_crop, 0, top_crop)
     bitmap = page.render(scale=scale, crop=crop)
     pil = bitmap.to_pil()
