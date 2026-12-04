@@ -1,0 +1,23 @@
+# Heavy / machine-local artifacts — never commit.
+# Venvs and weights live OUTSIDE the repo (OCR_STORAGE), but guard against anyone
+# pointing them in here. No PDFs, renders or OCR outputs are committed.
+venvs/
+venv-*/
+.venv/
+weights/
+# run_ocr.sh output (re-generatable)
+out/
+# local path overrides (copy from env.sh.example)
+scripts/env.sh
+
+# Test inputs (fetch the arXiv sample, see README) and any OCR output.
+samples/
+examples/
+*.pdf
+*.djvu
+*.mmd
+bookreview/scripts/books.json
+bookreview/scripts/math_tokens
+
+__pycache__/
+*.pyc

@@ -54,6 +54,14 @@ on any result. Git scope follows [AGENTS.md](AGENTS.md) and [BOTS.md](BOTS.md):
 Cursor and hosted Grok automation use feature branches, and a human-directed
 local harness may merge and ordinary non-force push to master when explicitly asked.
 
+- Book and paper OCR, moved here from Monoclaw on 2026-12-03:
+  [`Tools/ocr-compare`](Tools/ocr-compare/README.md) parses math, physics and engineering
+  PDFs/DjVu into Markdown + LaTeX with two local OCR engines (Marker, Nougat), reconciles
+  their equations, and resolves conflicts against the page; `bookreview/` adds hash-bound
+  full source review for scanned textbooks. To parse a book, follow the
+  [`book-ocr`](skills/book-ocr/SKILL.md) skill (install with
+  `skills/install-book-ocr-skill.sh`). Books and OCR outputs are never committed.
+
 ## Publishing tools
 
 - [YouTube publishing CLI](Tools/social-publish/README.md): harness-neutral desktop
