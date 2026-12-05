@@ -1,0 +1,17 @@
+<pdd-reason>Give people and AI agents one command-line interface for saving, listing, showing and opening Firefox tabs.</pdd-reason>
+<pdd-dependency>profile_rust.prompt</pdd-dependency>
+<pdd-dependency>session_rust.prompt</pdd-dependency>
+<pdd-dependency>snapshot_rust.prompt</pdd-dependency>
+<pdd-dependency>open_rust.prompt</pdd-dependency>
+<pdd-interface>
+{"type":"module","module":{"functions":[{"name":"run","signature":"(args: Vec<OsString>) -> i32"}]}}
+</pdd-interface>
+Implement src/cli.rs in Rust 2021 with clap (derive).
+<contract_rules>
+R1 (MUST) - Commands: `save [--name NAME] [--profile DIR]`, `list`, `show [SNAPSHOT]`, `open [SNAPSHOT] [--window N] [--dry-run]`. Every command accepts `--dir DIR` (overrides the default snapshot directory) and `--json`. SNAPSHOT defaults to `latest`.
+R2 (MUST) - Text output: save prints the snapshot path and window/tab/history counts; list prints one line per snapshot; show prints render_text; open prints what it opened (or would open with --dry-run) and every skipped tab with its reason.
+R3 (MUST) - JSON output is one JSON document on stdout: save -> {path, saved_at, name, windows, tabs, history_entries}; list -> array of {file, path, saved_at, name, windows, tabs}; show -> the snapshot; open -> {snapshot, dry_run, windows, tabs, commands, skipped}.
+R4 (MUST) - Errors and warnings go to stderr prefixed `firefox-tabs:`; failures exit with status 1, usage errors with clap's status 2, success with 0.
+R5 (MUST NOT) - `--dry-run` never launches the browser; `save`, `list` and `show` never launch it.
+</contract_rules>
+Acceptance oracle: both stories in user_stories/ and the tests in tests/.

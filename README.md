@@ -26,6 +26,9 @@ and [public/privacy boundary](PRIVACY.md).
   and AppKit file browser with editable paths, SMB/Keychain integration, tabs,
   independent windows and standard macOS tiling. Per-user application bundle;
   separate from the Ubuntu version.
+- [Firefox Tabs](Rust/firefox-tabs/README.md): save the open Firefox tabs on
+  Linux, each with its back/forward history, and open them again in new
+  windows; one command line for people and AI agents (`--json`).
 - [Lean agent toolkit](Rust/lean-agent/README.md): mathlib-enabled Docker environment,
   Rust-first isolated proof checking and mathematical code-review workflows.
   [Local setup for Claude Code, Codex, Grok Build, Hermes and Pi](Rust/lean-agent/docs/SETUP.md)

@@ -1,0 +1,20 @@
+<pdd-reason>Store, find and display private snapshots of saved tabs in a format people and AI agents can both read.</pdd-reason>
+<pdd-dependency>session_rust.prompt</pdd-dependency>
+<pdd-interface>
+{"type":"module","module":{"functions":[{"name":"default_dir","signature":"() -> Result<PathBuf, String>"},{"name":"validate_name","signature":"(name: &str) -> Result<(), String>"},{"name":"new_snapshot","signature":"(windows: Vec<Window>, name: Option<String>, source: &Path, now_unix: u64) -> Snapshot"},{"name":"save","signature":"(dir: &Path, snapshot: &Snapshot) -> Result<PathBuf, String>"},{"name":"load","signature":"(path: &Path) -> Result<Snapshot, String>"},{"name":"list","signature":"(dir: &Path) -> Result<(Vec<Listed>, Vec<String>), String>"},{"name":"resolve","signature":"(dir: &Path, selector: &str) -> Result<PathBuf, String>"},{"name":"render_text","signature":"(snapshot: &Snapshot) -> String"}],"types":[{"name":"Snapshot","fields":"format: String, saved_at: String, name: Option<String>, source: String, windows: Vec<Window>"},{"name":"Listed","fields":"file: String, path: PathBuf, saved_at: String, name: Option<String>, windows: usize, tabs: usize"}]}}
+</pdd-interface>
+<vocabulary>
+active: the tab that was selected (shown) in its window when the session was saved; one per window.
+current: the history entry the tab was showing; earlier entries are Back, later ones Forward.
+</vocabulary>
+Implement src/snapshot.rs in Rust 2021 with serde and serde_json; no date/time crate.
+<contract_rules>
+R1 (MUST) - A snapshot is pretty-printed JSON with `format` = `firefox-tabs/1`, `saved_at` as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SSZ`), optional `name`, `source` (the session file read) and `windows` exactly as produced by the session module.
+R2 (MUST) - default_dir is `$FIREFOX_TABS_DIR` if set and nonempty, else `$XDG_DATA_HOME/firefox-tabs`, else `$HOME/.local/share/firefox-tabs`.
+R3 (MUST / MUST NOT) - save creates the snapshot directory itself (mode 0700) if missing but MUST NOT create a missing parent; it fails instead. Files are named `YYYYMMDDTHHMMSSZ[-NAME].json`, never overwrite an existing file (append `-2`, `-3`, ...), are written to a temporary file in the same directory, flushed and renamed, and have mode 0600.
+R4 (MUST) - Names are 1 to 64 characters from ASCII letters, digits, `.`, `_`, `-`, and do not start with `.` or `-`; anything else is rejected before writing.
+R5 (MUST) - list returns readable snapshots oldest first, plus a warning for each `.json` file that is not a snapshot; it does not fail on such files. A missing directory lists nothing.
+R6 (MUST) - resolve accepts `latest` (the newest snapshot), an existing path, a file name in the directory, or a name (the newest snapshot with that name); otherwise it fails with a message that suggests `list`.
+R7 (MUST) - render_text shows the snapshot time and name, then each window numbered from 1 with its tabs: title, URL, pinned/active markers, and the full history with the current entry marked.
+</contract_rules>
+Acceptance oracle: both stories in user_stories/ and tests/save_acceptance.rs, tests/open_acceptance.rs.

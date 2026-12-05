@@ -1,0 +1,18 @@
+[package]
+name = "firefox-tabs"
+version = "0.1.0"
+edition = "2021"
+description = "Save the open Firefox tabs with their back/forward history, and open them again, on Linux"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+lz4_flex = { version = "0.11", default-features = false, features = ["std", "safe-decode", "safe-encode"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true

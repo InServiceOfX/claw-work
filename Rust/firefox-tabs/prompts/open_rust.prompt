@@ -1,0 +1,14 @@
+<pdd-reason>Open saved tabs in the user's Firefox as new windows without disturbing the tabs already open.</pdd-reason>
+<pdd-dependency>snapshot_rust.prompt</pdd-dependency>
+<pdd-interface>
+{"type":"module","module":{"functions":[{"name":"browser_command","signature":"() -> Result<Vec<String>, String>"},{"name":"rejection","signature":"(url: &str) -> Option<&'static str>"},{"name":"plan","signature":"(snapshot: &Snapshot, browser: &[String], window: Option<usize>) -> Result<OpenPlan, String>"},{"name":"launch","signature":"(plan: &OpenPlan) -> Result<(), String>"}],"types":[{"name":"OpenPlan","fields":"commands: Vec<Vec<String>>, windows: usize, tabs: usize, skipped: Vec<Skipped>"},{"name":"Skipped","fields":"window: usize, tab: usize, url: String, reason: String"}]}}
+</pdd-interface>
+Implement src/open.rs in Rust 2021 using std::process.
+<contract_rules>
+R1 (MUST) - The browser command is `$FIREFOX_TABS_BROWSER` split on whitespace when set and nonempty, else `firefox`.
+R2 (MUST) - Each selected saved window that has at least one openable tab becomes one new browser window containing that window's current pages in saved order. Firefox applies `--new-window` only to the next URL, and a single invocation `--new-window A --new-tab B` sends B to an older window (verified on 2026-12-05 against Firefox 161 snap); therefore plan one invocation `--new-window URL` for the first openable tab, then one invocation `--new-tab URL` per further tab, run strictly in order. `window` is 1-based; an out-of-range number is an error that states how many windows the snapshot has.
+R3 (MUST NOT) - An invocation contains only the browser command, one `--new-window` or `--new-tab` flag and one URL. It MUST NOT ask Firefox to close, replace or reorder tabs, start a separate instance or use another profile.
+R4 (MUST NOT) - rejection refuses empty URLs, `javascript:` and `data:` URLs (scheme compared case-insensitively after trimming) and URLs starting with `-`. Refused tabs are listed in `skipped` with 1-based window and tab numbers and never reach the browser.
+R5 (MUST) - launch runs the invocations in order with no shell and with standard streams detached. An invocation that exits with failure is an error. An invocation still running after a short wait has started Firefox itself; it is left running and the next invocation waits briefly so Firefox can accept it.
+</contract_rules>
+Acceptance oracle: user_stories/story__reopen_saved_tabs.md and tests/open_acceptance.rs.

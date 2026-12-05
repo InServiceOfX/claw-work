@@ -1,0 +1,3 @@
+<pdd-reason>Conventional executable entry point.</pdd-reason>
+<pdd-dependency>library_rust.prompt</pdd-dependency>
+Implement src/main.rs: exit with the status returned by firefox_tabs::cli::run for the process arguments. All parsing belongs to cli::run.

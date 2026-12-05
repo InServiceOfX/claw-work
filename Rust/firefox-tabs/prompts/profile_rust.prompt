@@ -1,0 +1,13 @@
+<pdd-reason>Find the Firefox profile whose session should be saved, for every common Linux installation of Firefox.</pdd-reason>
+<pdd-interface>
+{"type":"module","module":{"functions":[{"name":"firefox_roots","signature":"(home: &Path) -> Vec<PathBuf>"},{"name":"default_profile_in","signature":"(root: &Path) -> Option<PathBuf>"},{"name":"find_default_profile","signature":"(home: &Path) -> Result<PathBuf, String>"}]}}
+</pdd-interface>
+Implement src/profile.rs in Rust 2021 using only std. This module only reads files.
+<contract_rules>
+R1 (MUST) - Firefox data roots, in this order: snap `~/snap/firefox/common/.mozilla/firefox`, .deb/tarball `~/.mozilla/firefox`, Flatpak `~/.var/app/org.mozilla.firefox/.mozilla/firefox`.
+R2 (MUST) - In a root, the default profile comes from `profiles.ini`: the `Default=` path of an `[Install...]` section first, else the `[Profile...]` section with `Default=1`, else the first `[Profile...]` section. `IsRelative`-style relative paths resolve against the root; absolute paths stay absolute. Only existing directories count.
+R3 (MUST) - When several roots have a default profile, choose the one whose session file (`sessionstore-backups/recovery.jsonlz4` or `sessionstore.jsonlz4`) was modified most recently; if none has a session file, choose the first by root order.
+R4 (MUST) - With no usable profile, return an error that names the searched roots and mentions `--profile`.
+R5 (MUST NOT) - Never create, modify or lock any file or directory.
+</contract_rules>
+Acceptance oracle: user_stories/story__save_tabs_with_history.md and tests/save_acceptance.rs.

@@ -1,0 +1,15 @@
+<pdd-reason>Read Firefox's own session store and turn it into open windows, tabs and per-tab back/forward history.</pdd-reason>
+<pdd-dependency>profile_rust.prompt</pdd-dependency>
+<pdd-interface>
+{"type":"module","module":{"functions":[{"name":"decode_mozlz4","signature":"(bytes: &[u8]) -> Result<Vec<u8>, String>"},{"name":"encode_mozlz4","signature":"(data: &[u8]) -> Vec<u8>"},{"name":"parse_session","signature":"(json: &[u8]) -> Result<Vec<Window>, String>"},{"name":"read_profile_session","signature":"(profile: &Path) -> Result<(Vec<Window>, PathBuf), String>"}],"types":[{"name":"HistoryEntry","fields":"url: String, title: String"},{"name":"Tab","fields":"url: String, title: String, pinned: bool, current: usize, history: Vec<HistoryEntry>"},{"name":"Window","fields":"active_tab: usize, tabs: Vec<Tab>"}]}}
+</pdd-interface>
+Implement src/session.rs in Rust 2021 with lz4_flex, serde and serde_json. Types derive Serialize, Deserialize, Debug, Clone, PartialEq.
+<contract_rules>
+R1 (MUST) - mozlz4 is the 8-byte magic `mozLz40\0`, the uncompressed length as little-endian u32, then one LZ4 block. Decoding rejects other magic, truncated or inconsistent data with an error; encoding produces data that Firefox and decode_mozlz4 read back exactly.
+R2 (MUST) - parse_session returns the session's `windows` in order and, for each, its `tabs` in order. Closed windows (`_closedWindows`) and closed tabs (`_closedTabs`) are never returned.
+R3 (MUST) - A tab's history is its `entries` list in order (oldest first), each with `url` and `title` (missing values become empty strings; nested frame entries are ignored). `current` is the zero-based position of the page shown: Firefox's 1-based `index`, clamped into the list; when `index` is absent, the last entry. `url` and `title` of the tab repeat the current entry. A tab without entries uses its `userTypedValue` as a single entry, else `about:blank`.
+R4 (MUST) - `pinned` is true only when the tab's `pinned` is true. A window's `active_tab` is the zero-based form of Firefox's 1-based `selected`, clamped into the tab list.
+R5 (MUST) - read_profile_session tries `sessionstore-backups/recovery.jsonlz4` and `sessionstore.jsonlz4` newest first, then `sessionstore-backups/recovery.baklz4`; it returns the first file that decodes and parses, with its path. When none does, the error names each file tried and why it failed.
+R6 (MUST NOT) - Never write, rename, lock or truncate any file in the profile.
+</contract_rules>
+Acceptance oracle: user_stories/story__save_tabs_with_history.md and tests/save_acceptance.rs.

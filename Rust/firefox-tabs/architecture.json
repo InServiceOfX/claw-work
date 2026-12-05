@@ -1,0 +1,101 @@
+[
+  {
+    "reason": "Find the default Firefox profile (snap, deb, Flatpak)",
+    "description": "Find the default Firefox profile (snap, deb, Flatpak)",
+    "dependencies": [],
+    "priority": 1,
+    "filename": "profile_rust.prompt",
+    "filepath": "src/profile.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Decode mozlz4 and parse windows, tabs and per-tab history",
+    "description": "Decode mozlz4 and parse windows, tabs and per-tab history",
+    "dependencies": [
+      "profile_rust.prompt"
+    ],
+    "priority": 2,
+    "filename": "session_rust.prompt",
+    "filepath": "src/session.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Private snapshot storage, lookup and text rendering",
+    "description": "Private snapshot storage, lookup and text rendering",
+    "dependencies": [
+      "session_rust.prompt"
+    ],
+    "priority": 3,
+    "filename": "snapshot_rust.prompt",
+    "filepath": "src/snapshot.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Open saved tabs as new Firefox windows",
+    "description": "Open saved tabs as new Firefox windows",
+    "dependencies": [
+      "snapshot_rust.prompt"
+    ],
+    "priority": 4,
+    "filename": "open_rust.prompt",
+    "filepath": "src/open.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Command-line interface for people and AI agents",
+    "description": "Command-line interface for people and AI agents",
+    "dependencies": [
+      "profile_rust.prompt",
+      "session_rust.prompt",
+      "snapshot_rust.prompt",
+      "open_rust.prompt"
+    ],
+    "priority": 5,
+    "filename": "cli_rust.prompt",
+    "filepath": "src/cli.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Public library modules for acceptance tests",
+    "description": "Public library modules for acceptance tests",
+    "dependencies": [
+      "cli_rust.prompt"
+    ],
+    "priority": 6,
+    "filename": "library_rust.prompt",
+    "filepath": "src/lib.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  },
+  {
+    "reason": "Executable entry point",
+    "description": "Executable entry point",
+    "dependencies": [
+      "library_rust.prompt"
+    ],
+    "priority": 7,
+    "filename": "main_rust.prompt",
+    "filepath": "src/main.rs",
+    "tags": [
+      "linux",
+      "firefox-tabs"
+    ]
+  }
+]

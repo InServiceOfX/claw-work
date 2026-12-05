@@ -1,0 +1,3 @@
+<pdd-reason>Expose the modules as a library so acceptance tests and later steps can reuse them.</pdd-reason>
+<pdd-dependency>cli_rust.prompt</pdd-dependency>
+Implement src/lib.rs: public modules profile, session, snapshot, open and cli, with a crate comment that summarizes the tool.
