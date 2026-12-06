@@ -38,11 +38,22 @@ is needed for installation, and it does not replace Ubuntu's default Files app.
   Automatic history never silently changes your manual Favorites.
 - Click **Name**, **Modified**, or **Size** to sort; click again to reverse.
   Folders remain first. Their size is shown as “—” rather than a recursive total.
-- Select one or more files/folders and use **Ctrl+C**, the Copy button or
-  **Copy Full Path** in the context menu. With nothing selected, the Copy button
-  copies the current directory. **Ctrl+Shift+C** / **Copy Shell-Quoted Path**
-  safely quotes each path for a POSIX terminal. Text copying within the path bar
-  retains normal text-entry behavior.
+- Select files/folders with **Ctrl-click** (separate items), **Shift-click**
+  (a range), or **Ctrl+A** (all listed items). **Ctrl+C**, toolbar **Copy**, or
+  right-click **Copy** copies the selection. Navigate to a destination in the
+  same tab or switch tabs, then use **Ctrl+V**, toolbar **Paste**, or right-click
+  **Paste** to copy the items there. Directories include their nested contents.
+  Copy/paste exchanges local files with Ubuntu Files using the desktop clipboard.
+  Originals are preserved, including symlinks. A name conflict offers **Keep
+  Both**, **Skip**, or **Cancel**; Keep Both creates a name such as
+  `notes (copy).txt`. Existing folders are never silently merged. Copying runs
+  in the background; errors and partial results appear in a dialog. Closing the
+  window cancels outstanding copying; completed or partial copies may remain.
+  Cut/move and remote clipboard files are outside this feature.
+- **Copy Full Path** and **Copy Shell-Quoted Path** remain in the right-click
+  menu. **Ctrl+Shift+C** copies shell-quoted paths for a POSIX terminal.
+  Background path-copy actions copy the current folder's path. Text copying,
+  pasting and select-all within the path bar and Commands retain normal behavior.
 - **Alt+Left/Right** goes back/forward; **Alt+Up** opens the parent.
   **Ctrl+R** or **F5** refreshes. Local folder changes also refresh automatically.
 - Double-click or press **Enter** to open a folder/document. Documents use
@@ -88,8 +99,12 @@ cargo test --locked desktop_story -- --ignored --nocapture
 
 The last command needs a graphical display (or `xvfb-run`). Its fixture windows
 and preferences are temporary. Ordinary `cargo test` intentionally ignores that
-test; it must be run explicitly for desktop evidence. Physical pointer-driven
-drag interoperability is separate from the tested URI/drop handlers.
+test; it must be run explicitly for desktop evidence. Set `PERSONAL_FILES_XDOTOOL` to an installed xdotool executable to also test
+physical file-list selection and keyboard events on an isolated X11 display.
+Set `PERSONAL_FILES_NAUTILUS_TEST=1` in a private D-Bus session on that display
+to test an actual Ubuntu Files window in both directions (requires Nautilus
+and xdotool). Do not enable these against an ordinary desktop session.
+Physical pointer-driven drag interoperability is separate from the tested URI/drop handlers.
 
 `build.sh` defaults build output to `~/.cache/personal-files/target` and respects
 `CARGO_TARGET_DIR`. On the development machine it can also use GTK development
@@ -104,7 +119,7 @@ export CARGO_TARGET_DIR="$HOME/.cache/personal-files/target"
 ## PDD
 
 The approved stories are in `user_stories/`: personal places, tabs, Ubuntu
-installation/discovery, Trash/permanent deletion and compact commands. Versioned
+installation/discovery, Trash/permanent deletion, compact commands and file copy/paste. Versioned
 `.prompt` files and `architecture.json` map the implementation. See
 `docs/PRODUCT_INTENT.md` for decisions and `docs/VERIFICATION.md` for exact
 verification scope and the interrupted automated PDD run. The initial Python

@@ -2,7 +2,7 @@
 use crate::{
     appearance, commands,
     core::{self, Entry, Preferences, SavedTab, Sort},
-    operations,
+    operations, transfer,
 };
 use gtk::{gdk, gdk_pixbuf, gio, glib, pango, prelude::*};
 use std::{
@@ -49,6 +49,11 @@ struct TabSnapshot {
     close: gtk::Button,
 }
 
+enum CopyEvent {
+    Conflict(PathBuf, mpsc::Sender<transfer::Collision>),
+    Finished(PathBuf, transfer::CopyReport),
+}
+
 pub struct Browser {
     pub window: gtk::ApplicationWindow,
     header: gtk::HeaderBar,
@@ -78,6 +83,9 @@ pub struct Browser {
     alive: Cell<bool>,
     removal_sender: mpsc::Sender<(operations::Removal, operations::Report)>,
     removal_busy: Cell<bool>,
+    copy_sender: mpsc::Sender<CopyEvent>,
+    copy_busy: Cell<bool>,
+    copy_cancel: gio::Cancellable,
     command_toggle: gtk::ToggleButton,
     command_panel: gtk::Box,
     command_entry: gtk::Entry,
@@ -142,11 +150,15 @@ impl Browser {
         let pin = icon_button("non-starred-symbolic", "Favorite this folder · Ctrl+D");
         let copy = icon_button(
             "edit-copy-symbolic",
-            "Copy selected paths, or current folder · Ctrl+C",
+            "Copy selected files and folders · Ctrl+C",
+        );
+        let paste = icon_button(
+            "edit-paste-symbolic",
+            "Paste files into this folder · Ctrl+V",
         );
         let refresh = icon_button("view-refresh-symbolic", "Refresh · Ctrl+R");
         toolbar.pack_start(&address, true, true, 0);
-        for button in [&pin, &copy, &refresh] {
+        for button in [&pin, &copy, &paste, &refresh] {
             toolbar.pack_start(button, false, false, 0);
         }
         root.pack_start(&toolbar, false, false, 0);
@@ -283,6 +295,7 @@ impl Browser {
                 gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
             );
         }
+        let (copy_sender, copy_responses) = mpsc::channel();
         let (removal_sender, removal_responses) = mpsc::channel();
         let (sender, receiver) = mpsc::channel::<Request>();
         let (results, responses) = mpsc::channel::<Scan>();
@@ -354,6 +367,9 @@ impl Browser {
             alive: Cell::new(true),
             removal_sender,
             removal_busy: Cell::new(false),
+            copy_sender,
+            copy_busy: Cell::new(false),
+            copy_cancel: gio::Cancellable::new(),
             command_toggle,
             command_panel,
             command_entry,
@@ -435,11 +451,12 @@ impl Browser {
         }
         connect_button!(browser.pin, toggle_favorite);
         connect_button!(refresh, refresh);
+        connect_button!(paste, paste_files);
         {
             let weak = Rc::downgrade(&browser);
             copy.connect_clicked(move |_| {
                 if let Some(b) = weak.upgrade() {
-                    b.copy(false, None);
+                    b.copy_files(b.selected());
                 }
             });
         }
@@ -512,7 +529,7 @@ impl Browser {
                     }
                     let paths = b.selected();
                     let menu = if paths.is_empty() {
-                        b.path_menu(vec![b.current()])
+                        b.destination_menu()
                     } else {
                         b.file_menu(paths)
                     };
@@ -582,6 +599,7 @@ impl Browser {
                 if let Some(b) = weak.upgrade() {
                     b.alive.set(false);
                     b.command_task.borrow_mut().take();
+                    b.copy_cancel.cancel();
                     if let Some(m) = b.monitor.borrow_mut().take() {
                         m.cancel();
                     }
@@ -608,6 +626,12 @@ impl Browser {
             }
             while let Ok((mode, report)) = removal_responses.try_recv() {
                 b.finish_removal(mode, report);
+            }
+            while let Ok(event) = copy_responses.try_recv() {
+                match event {
+                    CopyEvent::Conflict(path, reply) => b.copy_conflict(&path, reply),
+                    CopyEvent::Finished(destination, report) => b.finish_copy(&destination, report),
+                }
             }
             b.poll_command();
             if b.changed
@@ -1367,7 +1391,15 @@ impl Browser {
     }
     fn file_menu(self: &Rc<Self>, paths: Vec<PathBuf>) -> gtk::Menu {
         let menu = self.path_menu(paths.clone());
+        self.append_paste(&menu);
         if !paths.is_empty() {
+            let weak = Rc::downgrade(self);
+            let selected = paths.clone();
+            Self::menu_item(&menu, "Copy", move || {
+                if let Some(b) = weak.upgrade() {
+                    b.copy_files(selected.clone());
+                }
+            });
             menu.append(&gtk::SeparatorMenuItem::new());
             for (title, mode) in [
                 ("Move to Trash", operations::Removal::Trash),
@@ -1376,7 +1408,7 @@ impl Browser {
                 let weak = Rc::downgrade(self);
                 let targets = paths.clone();
                 let item = gtk::MenuItem::with_label(title);
-                item.set_sensitive(!self.removal_busy.get());
+                item.set_sensitive(!self.removal_busy.get() && !self.copy_busy.get());
                 item.connect_activate(move |_| {
                     if let Some(b) = weak.upgrade() {
                         if mode == operations::Removal::Permanent {
@@ -1393,8 +1425,225 @@ impl Browser {
         menu
     }
 
+    fn append_paste(self: &Rc<Self>, menu: &gtk::Menu) {
+        let item = gtk::MenuItem::with_label("Paste");
+        item.set_sensitive(!self.copy_busy.get() && !self.removal_busy.get());
+        let weak = Rc::downgrade(self);
+        item.connect_activate(move |_| {
+            if let Some(b) = weak.upgrade() {
+                b.paste_files();
+            }
+        });
+        menu.append(&item);
+        menu.show_all();
+    }
+
+    fn destination_menu(self: &Rc<Self>) -> gtk::Menu {
+        let menu = self.path_menu(vec![self.current()]);
+        self.append_paste(&menu);
+        menu
+    }
+
+    fn copy_files(&self, paths: Vec<PathBuf>) {
+        if paths.is_empty() {
+            self.status
+                .set_text("Select files or folders to copy first.");
+            return;
+        }
+        let uris = match transfer::file_uris(&paths) {
+            Ok(uris) => uris,
+            Err(error) => {
+                self.status.set_text(&error);
+                return;
+            }
+        };
+        let text = core::clipboard_text(&paths, false);
+        let count = paths.len();
+        let targets = [
+            gtk::TargetEntry::new(transfer::FILES_TARGET, gtk::TargetFlags::empty(), 0),
+            gtk::TargetEntry::new(transfer::URI_TARGET, gtk::TargetFlags::empty(), 1),
+            gtk::TargetEntry::new("UTF8_STRING", gtk::TargetFlags::empty(), 2),
+        ];
+        let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+        let success = clipboard.set_with_data(&targets, move |_, data, info| match info {
+            0 => data.set(
+                &data.target(),
+                8,
+                format!("copy\n{}", uris.join("\n")).as_bytes(),
+            ),
+            1 => {
+                data.set_uris(&uris.iter().map(String::as_str).collect::<Vec<_>>());
+            }
+            _ => {
+                data.set_text(&text);
+            }
+        });
+        if success {
+            clipboard.store();
+            self.status.set_text(&format!(
+                "Copied {count} item(s) to clipboard. Navigate to a folder and Paste."
+            ));
+        } else {
+            self.status
+                .set_text("Could not copy the selected files to the desktop clipboard.");
+        }
+    }
+
+    fn paste_files(self: &Rc<Self>) {
+        if !self.alive.get() || self.removal_busy.get() || self.copy_busy.replace(true) {
+            return;
+        }
+        // Capture the destination before asynchronous clipboard delivery or tab changes.
+        let destination = self.current();
+        self.status.set_text("Reading copied files from clipboard…");
+        let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+        let weak = Rc::downgrade(self);
+        clipboard.request_contents(&gdk::Atom::intern(transfer::FILES_TARGET), move |clipboard, data| {
+            let Some(b) = weak.upgrade().filter(|b| b.alive.get()) else { return; };
+            if data.length() > 0 {
+                b.received_files(transfer::decode_clipboard(&data.data(), true), destination);
+            } else {
+                let weak = Rc::downgrade(&b);
+                clipboard.request_contents(&gdk::Atom::intern(transfer::URI_TARGET), move |_, data| {
+                    if let Some(b) = weak.upgrade().filter(|b| b.alive.get()) {
+                        let result = if data.length() > 0 {
+                            transfer::decode_clipboard(&data.data(), false)
+                        } else { Err("No copied files on the clipboard. Select files and choose Copy first.".into()) };
+                        b.received_files(result, destination);
+                    }
+                });
+            }
+        });
+    }
+
+    fn received_files(self: &Rc<Self>, result: Result<Vec<PathBuf>, String>, destination: PathBuf) {
+        let paths = match result {
+            Ok(paths) => paths,
+            Err(error) => {
+                self.finish_copy(
+                    &destination,
+                    transfer::CopyReport {
+                        errors: vec![error],
+                        ..Default::default()
+                    },
+                );
+                return;
+            }
+        };
+        let cancel = self.copy_cancel.clone();
+        let sender = self.copy_sender.clone();
+        self.status.set_text(&format!(
+            "Copying {} item(s) into {}…",
+            paths.len(),
+            destination.display()
+        ));
+        thread::spawn(move || {
+            let report = transfer::copy_with(
+                &paths,
+                &destination,
+                |path| {
+                    let (reply, answer) = mpsc::channel();
+                    if sender
+                        .send(CopyEvent::Conflict(path.to_path_buf(), reply))
+                        .is_err()
+                    {
+                        return transfer::Collision::Cancel;
+                    }
+                    loop {
+                        if cancel.is_cancelled() {
+                            return transfer::Collision::Cancel;
+                        }
+                        match answer.recv_timeout(Duration::from_millis(100)) {
+                            Ok(decision) => return decision,
+                            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                                return transfer::Collision::Cancel
+                            }
+                            Err(mpsc::RecvTimeoutError::Timeout) => {}
+                        }
+                    }
+                },
+                &cancel,
+            );
+            let _ = sender.send(CopyEvent::Finished(destination, report));
+        });
+    }
+
+    fn copy_conflict(&self, path: &Path, reply: mpsc::Sender<transfer::Collision>) {
+        let dialog = gtk::MessageDialog::new(
+            Some(&self.window),
+            gtk::DialogFlags::DESTROY_WITH_PARENT,
+            gtk::MessageType::Question,
+            gtk::ButtonsType::None,
+            "An item with this name already exists.",
+        );
+        dialog.set_title("Copy files");
+        dialog.set_widget_name("copy-conflict");
+        dialog.set_secondary_text(Some(&format!("{}\n\nKeep Both creates a separately named copy. Skip leaves this item unchanged. Cancel stops the remaining copies.", path.display())));
+        dialog.add_buttons(&[
+            ("Cancel", gtk::ResponseType::Cancel),
+            ("Skip", gtk::ResponseType::Reject),
+            ("Keep Both", gtk::ResponseType::Accept),
+        ]);
+        dialog.set_default_response(gtk::ResponseType::Cancel);
+        dialog.connect_response(move |dialog, response| {
+            let decision = match response {
+                gtk::ResponseType::Accept => transfer::Collision::KeepBoth,
+                gtk::ResponseType::Reject => transfer::Collision::Skip,
+                _ => transfer::Collision::Cancel,
+            };
+            let _ = reply.send(decision);
+            dialog.close();
+        });
+        dialog.show_all();
+    }
+
+    fn finish_copy(self: &Rc<Self>, destination: &Path, report: transfer::CopyReport) {
+        self.copy_busy.set(false);
+        // Refresh without navigating: the user may now be in another tab/folder.
+        self.refresh();
+        let summary = format!(
+            "Copied {} item(s) into {}. Skipped: {}. Failed: {}.{}",
+            report.copied.len(),
+            destination.display(),
+            report.skipped,
+            report.errors.len(),
+            if report.cancelled {
+                " Copy cancelled; completed copies were kept."
+            } else {
+                ""
+            }
+        );
+        self.status.set_text(&summary);
+        if !report.errors.is_empty() || report.skipped > 0 || report.cancelled {
+            let dialog = gtk::MessageDialog::new(
+                Some(&self.window),
+                gtk::DialogFlags::DESTROY_WITH_PARENT,
+                if report.errors.is_empty() {
+                    gtk::MessageType::Info
+                } else {
+                    gtk::MessageType::Error
+                },
+                gtk::ButtonsType::Close,
+                &summary,
+            );
+            dialog.set_title("Copy results");
+            dialog.set_widget_name("copy-results");
+            dialog.set_secondary_text(Some(
+                &report
+                    .errors
+                    .iter()
+                    .take(12)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            ));
+            dialog.connect_response(|dialog, _| dialog.close());
+            dialog.show_all();
+        }
+    }
+
     fn confirm_delete(self: &Rc<Self>, paths: Vec<PathBuf>) {
-        if paths.is_empty() || self.removal_busy.get() {
+        if paths.is_empty() || self.removal_busy.get() || self.copy_busy.get() {
             return;
         }
         let dialog = gtk::MessageDialog::new(
@@ -1440,7 +1689,7 @@ impl Browser {
     }
 
     fn start_removal(self: &Rc<Self>, paths: Vec<PathBuf>, mode: operations::Removal) {
-        if paths.is_empty() || self.removal_busy.replace(true) {
+        if paths.is_empty() || self.copy_busy.get() || self.removal_busy.replace(true) {
             return;
         }
         self.status.set_text(if mode == operations::Removal::Trash {
@@ -1688,16 +1937,24 @@ impl Browser {
             gtk::ButtonsType::Close,
             "Personal Files · Keyboard Shortcuts",
         );
-        dialog.set_secondary_text(Some("Ctrl+T     New tab in current folder\nCtrl+W     Close tab (keep one open)\nCtrl+Tab / Ctrl+Shift+Tab     Next / previous tab\nCtrl+L     Focus path bar\nCtrl+`     Show / hide commands\nCtrl+C     Copy full path(s)\nCtrl+Shift+C     Copy shell-quoted path(s)\nCtrl+D     Toggle favorite folder\nCtrl+R / F5     Refresh\nAlt+Left / Right     Back / forward\nAlt+Up     Parent folder\nEnter     Open selected item\n\nDrop folders into the sidebar to favorite them.\nClick Name, Modified, or Size again to reverse sorting.\nHidden files are always visible."));
+        dialog.set_secondary_text(Some("Ctrl+T     New tab in current folder\nCtrl+W     Close tab (keep one open)\nCtrl+Tab / Ctrl+Shift+Tab     Next / previous tab\nCtrl+L     Focus path bar\nCtrl+`     Show / hide commands\nCtrl+C / Ctrl+V     Copy / paste files and folders\nCtrl+A     Select all listed items\nCtrl+Shift+C     Copy shell-quoted path(s)\nCtrl+D     Toggle favorite folder\nCtrl+R / F5     Refresh\nAlt+Left / Right     Back / forward\nAlt+Up     Parent folder\nEnter     Open selected item\n\nDrop folders into the sidebar to favorite them.\nClick Name, Modified, or Size again to reverse sorting.\nHidden files are always visible."));
         dialog.run();
         dialog.close();
     }
     fn key(self: &Rc<Self>, event: &gdk::EventKey) -> glib::Propagation {
-        let ctrl = event.state().contains(gdk::ModifierType::CONTROL_MASK);
-        let shift = event.state().contains(gdk::ModifierType::SHIFT_MASK);
-        let alt = event.state().contains(gdk::ModifierType::MOD1_MASK);
-        let key = event.keyval().to_lower();
-        if self.tab_shortcut(event.keyval(), event.state()) {
+        self.shortcut(event.keyval(), event.state())
+    }
+
+    fn shortcut(
+        self: &Rc<Self>,
+        keyval: gdk::keys::Key,
+        modifiers: gdk::ModifierType,
+    ) -> glib::Propagation {
+        let ctrl = modifiers.contains(gdk::ModifierType::CONTROL_MASK);
+        let shift = modifiers.contains(gdk::ModifierType::SHIFT_MASK);
+        let alt = modifiers.contains(gdk::ModifierType::MOD1_MASK);
+        let key = keyval.to_lower();
+        if self.tab_shortcut(keyval, modifiers) {
             return glib::Propagation::Stop;
         }
         // Command widgets retain their native editing/Enter/Ctrl+C behavior.
@@ -1713,7 +1970,21 @@ impl Browser {
             if self.address.has_focus() {
                 return glib::Propagation::Proceed;
             }
-            self.copy(shift, None);
+            if shift {
+                self.copy(true, None);
+            } else {
+                self.copy_files(self.selected());
+            }
+        } else if ctrl && !shift && key == gdk::keys::constants::v {
+            if self.address.has_focus() {
+                return glib::Propagation::Proceed;
+            }
+            self.paste_files();
+        } else if ctrl && !shift && key == gdk::keys::constants::a {
+            if self.address.has_focus() {
+                return glib::Propagation::Proceed;
+            }
+            self.tree.selection().select_all();
         } else if ctrl && key == gdk::keys::constants::d {
             self.toggle_favorite();
         } else if (ctrl && key == gdk::keys::constants::r) || key == gdk::keys::constants::F5 {
@@ -2264,6 +2535,433 @@ mod tests {
         eprintln!("PASS tabs: missing restored folder falls back without changing another tab");
     }
 
+    fn copy_wait(browser: &Browser) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while browser.copy_busy.get() && Instant::now() < deadline {
+            drain();
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(
+            !browser.copy_busy.get(),
+            "copy/clipboard operation timed out"
+        );
+        wait(browser);
+    }
+
+    #[track_caller]
+    fn until(mut predicate: impl FnMut() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(12);
+        loop {
+            drain();
+            if predicate() {
+                return;
+            }
+            assert!(Instant::now() < deadline, "desktop condition timed out");
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    fn xdo(args: &[&str]) -> String {
+        let binary = std::env::var_os("PERSONAL_FILES_XDOTOOL").expect("xdotool fixture tool");
+        let output = std::process::Command::new(binary)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "xdotool {args:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        drain();
+        String::from_utf8(output.stdout).unwrap().trim().to_string()
+    }
+
+    fn input_key(browser: &Rc<Browser>, name: &str, key: gdk::keys::Key) {
+        if std::env::var_os("PERSONAL_FILES_XDOTOOL").is_some() {
+            xdo(&["key", "--clearmodifiers", name]);
+        } else {
+            browser.shortcut(key, gdk::ModifierType::CONTROL_MASK);
+            drain();
+        }
+    }
+
+    fn pointer_row(browser: &Browser, index: i32, button: &str, modifier: Option<&str>) {
+        let row = gtk::TreePath::from_indicesv(&[index]);
+        let rect = browser
+            .tree
+            .background_area(Some(&row), None::<&gtk::TreeViewColumn>);
+        let (x, y) = browser
+            .tree
+            .convert_bin_window_to_widget_coords(50, rect.y() + rect.height() / 2);
+        let (x, y) = browser
+            .tree
+            .translate_coordinates(&browser.window, x, y)
+            .unwrap();
+        // Window is the only fixture window with this title on the isolated display.
+        let id = xdo(&[
+            "search",
+            "--onlyvisible",
+            "--name",
+            "^Personal Files Copy Fixture$",
+        ]);
+        xdo(&["mousemove", "--window", &id, &x.to_string(), &y.to_string()]);
+        if let Some(key) = modifier {
+            xdo(&["keydown", key]);
+        }
+        xdo(&["click", button]);
+        if let Some(key) = modifier {
+            xdo(&["keyup", key]);
+        }
+        drain();
+    }
+
+    fn copy_story(app: &gtk::Application, root: &Path) {
+        let base = root.join("copy-fixture");
+        let source = base.join("source");
+        let dest = base.join("destination");
+        let other = base.join("other");
+        for folder in [
+            &source,
+            &dest,
+            &other,
+            &source.join("Folder One/nested"),
+            &source.join("Folder Two"),
+        ] {
+            fs::create_dir_all(folder).unwrap();
+        }
+        fs::write(source.join("Folder One/nested/.hidden"), "nested contents").unwrap();
+        for name in ["a b's $Δ.txt", "b.txt", "c.txt"] {
+            fs::write(source.join(name), name).unwrap();
+        }
+        let b = Browser::new(
+            app,
+            Some(source.clone()),
+            Preferences::load(base.join("prefs.json")),
+        );
+        b.window.set_title("Personal Files Copy Fixture");
+        wait(&b);
+        b.tree.grab_focus();
+        let physical = std::env::var_os("PERSONAL_FILES_XDOTOOL").is_some();
+        if physical {
+            let id = xdo(&[
+                "search",
+                "--onlyvisible",
+                "--name",
+                "^Personal Files Copy Fixture$",
+            ]);
+            xdo(&["windowfocus", "--sync", &id]);
+            pointer_row(&b, 0, "1", None);
+            pointer_row(&b, 2, "1", Some("ctrl"));
+            assert_eq!(b.selected().len(), 2, "Ctrl-click keeps separate rows");
+            pointer_row(&b, 2, "1", None);
+            pointer_row(&b, 4, "1", Some("shift"));
+            assert_eq!(b.selected().len(), 3, "Shift-click selects a range");
+            pointer_row(&b, 3, "3", None);
+            assert_eq!(
+                b.selected().len(),
+                3,
+                "right-click must retain the selected group"
+            );
+            let menu = gtk::Menu::for_attach_widget(&b.window)
+                .into_iter()
+                .filter_map(|w| w.downcast::<gtk::Menu>().ok())
+                .find(|m| m.is_visible())
+                .expect("cursor context menu is displayed");
+            assert!(menu.children().iter().any(|w| w
+                .clone()
+                .downcast::<gtk::MenuItem>()
+                .ok()
+                .and_then(|i| i.label())
+                .as_deref()
+                == Some("Copy")));
+            menu.popdown();
+            menu.detach();
+            drain();
+            eprintln!("PASS physical Ctrl-click, Shift-click and pointer-attached right-click preserving highlighted group");
+        }
+        input_key(&b, "ctrl+a", gdk::keys::constants::a);
+        assert_eq!(b.selected().len(), 5);
+        input_key(&b, "ctrl+c", gdk::keys::constants::c);
+        let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+        let data = clipboard
+            .wait_for_contents(&gdk::Atom::intern(transfer::FILES_TARGET))
+            .unwrap();
+        let copied = transfer::decode_clipboard(&data.data(), true).unwrap();
+        assert_eq!(copied.len(), 5);
+        assert!(
+            !dest.join("b.txt").exists(),
+            "Copy alone must not write files"
+        );
+        b.new_tab(dest.clone());
+        wait(&b);
+        b.tree.grab_focus();
+        input_key(&b, "ctrl+v", gdk::keys::constants::v);
+        // Navigation while acquiring the clipboard must not redirect the copy.
+        b.new_tab(other.clone());
+        wait(&b);
+        copy_wait(&b);
+        assert_eq!(b.current(), other);
+        assert_eq!(
+            fs::read_to_string(dest.join("Folder One/nested/.hidden")).unwrap(),
+            "nested contents"
+        );
+        assert!(dest.join("Folder Two").is_dir());
+        assert_eq!(
+            fs::read_to_string(dest.join("a b's $Δ.txt")).unwrap(),
+            "a b's $Δ.txt"
+        );
+        assert_eq!(fs::read_dir(&other).unwrap().count(), 0);
+        assert_eq!(fs::read_dir(&source).unwrap().count(), 5);
+        eprintln!("PASS Ctrl+A/C/V: mixed selection across tabs, recursive contents and destination captured before navigation");
+
+        b.navigate(&source, true, None, false);
+        wait(&b);
+        select(&b, "b.txt");
+        menu_activate(&b.file_menu(b.selected()), "Copy");
+        b.navigate(&other, true, None, false);
+        wait(&b);
+        menu_activate(&b.destination_menu(), "Paste");
+        copy_wait(&b);
+        assert_eq!(fs::read_to_string(other.join("b.txt")).unwrap(), "b.txt");
+        eprintln!("PASS same-tab navigation and Copy/Paste context menu actions");
+
+        for response in [
+            gtk::ResponseType::Accept,
+            gtk::ResponseType::Reject,
+            gtk::ResponseType::Cancel,
+        ] {
+            b.paste_files();
+            until(|| {
+                gtk::Window::list_toplevels()
+                    .iter()
+                    .any(|w| w.widget_name() == "copy-conflict" && w.is_visible())
+            });
+            owned_dialog(&b, "copy-conflict").response(response);
+            copy_wait(&b);
+            if response != gtk::ResponseType::Accept {
+                owned_dialog(&b, "copy-results").response(gtk::ResponseType::Close);
+            }
+        }
+        assert_eq!(fs::read_to_string(other.join("b.txt")).unwrap(), "b.txt");
+        assert_eq!(
+            fs::read_to_string(other.join("b (copy).txt")).unwrap(),
+            "b.txt"
+        );
+        assert!(!other.join("b (copy 2).txt").exists());
+        eprintln!("PASS real conflict dialogs: Keep Both, Skip and Cancel preserve destinations");
+
+        // Independent URI-only publisher, as used by other file managers.
+        let foreign = base.join("foreign.txt");
+        fs::write(&foreign, "foreign clipboard").unwrap();
+        let uri = gio::File::for_path(&foreign).uri().to_string();
+        clipboard.set_with_data(
+            &[gtk::TargetEntry::new(
+                transfer::URI_TARGET,
+                gtk::TargetFlags::empty(),
+                0,
+            )],
+            move |_, data, _| {
+                data.set_uris(&[&uri]);
+            },
+        );
+        b.paste_files();
+        copy_wait(&b);
+        assert_eq!(
+            fs::read_to_string(other.join("foreign.txt")).unwrap(),
+            "foreign clipboard"
+        );
+        clipboard.set_text("ordinary text, not files");
+        b.paste_files();
+        copy_wait(&b);
+        owned_dialog(&b, "copy-results").response(gtk::ResponseType::Close);
+        assert_eq!(fs::read_dir(&other).unwrap().count(), 3);
+        eprintln!("PASS URI-only desktop clipboard input and rejection of ordinary text");
+
+        b.address.grab_focus();
+        b.address.set_text("editable path text");
+        b.address.select_region(0, -1);
+        if physical {
+            xdo(&["key", "--clearmodifiers", "ctrl+c"]);
+            assert_eq!(
+                clipboard.wait_for_text().as_deref(),
+                Some("editable path text")
+            );
+            clipboard.set_text("replacement text");
+            xdo(&["key", "--clearmodifiers", "ctrl+v"]);
+            until(|| b.address.text() == "replacement text");
+            assert!(!b.copy_busy.get());
+        } else {
+            assert_eq!(
+                b.shortcut(gdk::keys::constants::v, gdk::ModifierType::CONTROL_MASK),
+                glib::Propagation::Proceed
+            );
+        }
+        b.tree.grab_focus();
+        select(&b, "b.txt");
+        b.copy(true, None);
+        assert!(clipboard.wait_for_text().unwrap().contains("b.txt"));
+        eprintln!("PASS native text clipboard editing and explicit path-copy commands retained");
+
+        if std::env::var_os("PERSONAL_FILES_NAUTILUS_TEST").is_some() {
+            nautilus_copy_story(&b, &base, &source);
+        }
+        // Closing a window waiting for a worker conflict must release the worker.
+        b.navigate(&source, true, None, false);
+        wait(&b);
+        select(&b, "b.txt");
+        b.copy_files(b.selected());
+        b.paste_files();
+        until(|| {
+            gtk::Window::list_toplevels()
+                .iter()
+                .any(|w| w.widget_name() == "copy-conflict" && w.is_visible())
+        });
+        b.window.close();
+        drain();
+        assert!(b.copy_cancel.is_cancelled());
+        assert_eq!(fs::read_to_string(source.join("b.txt")).unwrap(), "b.txt");
+        eprintln!("PASS close cancels a waiting copy without touching originals");
+    }
+
+    fn nautilus_copy_story(b: &Rc<Browser>, base: &Path, source: &Path) {
+        let destination = base.join("Nautilus Destination Fixture");
+        fs::create_dir(&destination).unwrap();
+        b.navigate(source, true, None, false);
+        wait(b);
+        b.tree.selection().select_all();
+        b.copy_files(b.selected());
+        let mut process = std::process::Command::new("nautilus")
+            .arg("--new-window")
+            .arg(&destination)
+            .spawn()
+            .unwrap();
+        let id = {
+            let deadline = Instant::now() + Duration::from_secs(15);
+            loop {
+                let binary = std::env::var_os("PERSONAL_FILES_XDOTOOL").unwrap();
+                let output = std::process::Command::new(binary)
+                    .args(["search", "--onlyvisible", "--class", "org.gnome.Nautilus"])
+                    .output()
+                    .unwrap();
+                if output.status.success() {
+                    break String::from_utf8(output.stdout)
+                        .unwrap()
+                        .lines()
+                        .next()
+                        .unwrap()
+                        .to_string();
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "Nautilus did not open on isolated display"
+                );
+                drain();
+                thread::sleep(Duration::from_millis(50));
+            }
+        };
+        until(|| xdo(&["getwindowname", &id]).contains("Nautilus Destination Fixture"));
+        for _ in 0..20 {
+            drain();
+            thread::sleep(Duration::from_millis(25));
+        }
+        eprintln!(
+            "Nautilus destination ready: {}",
+            xdo(&["getwindowname", &id])
+        );
+        xdo(&["windowfocus", "--sync", &id]);
+        xdo(&["mousemove", "--window", &id, "500", "350", "click", "1"]);
+        xdo(&["key", "--clearmodifiers", "ctrl+v"]);
+        until(|| {
+            destination.join("Folder One/nested/.hidden").exists()
+                && destination.join("c.txt").exists()
+        });
+        assert_eq!(
+            fs::read_to_string(destination.join("b.txt")).unwrap(),
+            "b.txt"
+        );
+        eprintln!("PASS Personal Files → actual Nautilus paste");
+        let inbound = base.join("Nautilus Source Fixture");
+        fs::create_dir(&inbound).unwrap();
+        fs::write(
+            inbound.join("from-ubuntu-files.txt"),
+            "Ubuntu Files copied this",
+        )
+        .unwrap();
+        std::process::Command::new("nautilus")
+            .arg("--select")
+            .arg(inbound.join("from-ubuntu-files.txt"))
+            .status()
+            .unwrap();
+        let mut selected_id = String::new();
+        until(|| {
+            let output =
+                std::process::Command::new(std::env::var_os("PERSONAL_FILES_XDOTOOL").unwrap())
+                    .args([
+                        "search",
+                        "--onlyvisible",
+                        "--name",
+                        "^Nautilus Source Fixture$",
+                    ])
+                    .output()
+                    .unwrap();
+            if output.status.success() {
+                selected_id = String::from_utf8(output.stdout)
+                    .unwrap()
+                    .lines()
+                    .next()
+                    .unwrap()
+                    .to_string();
+                true
+            } else {
+                false
+            }
+        });
+        let id = selected_id;
+        // Focus the completed folder view rather than its former path entry.
+        for _ in 0..20 {
+            drain();
+            thread::sleep(Duration::from_millis(25));
+        }
+        xdo(&["windowraise", &id]);
+        xdo(&["windowfocus", "--sync", &id]);
+        xdo(&["key", "--clearmodifiers", "ctrl+c"]);
+        let clipboard = gtk::Clipboard::get(&gdk::SELECTION_CLIPBOARD);
+        until(|| {
+            clipboard
+                .wait_for_contents(&gdk::Atom::intern(transfer::FILES_TARGET))
+                .is_some_and(|d| {
+                    d.length() > 0
+                        && String::from_utf8_lossy(&d.data()).contains("from-ubuntu-files.txt")
+                })
+        });
+        let ours = base.join("from-nautilus");
+        fs::create_dir(&ours).unwrap();
+        b.navigate(&ours, true, None, false);
+        wait(b);
+        b.paste_files();
+        copy_wait(b);
+        assert_eq!(
+            fs::read_to_string(ours.join("from-ubuntu-files.txt")).unwrap(),
+            "Ubuntu Files copied this"
+        );
+        assert!(inbound.join("from-ubuntu-files.txt").exists());
+        std::process::Command::new("nautilus")
+            .arg("--quit")
+            .status()
+            .unwrap();
+        let _ = process.wait();
+        let id = xdo(&[
+            "search",
+            "--onlyvisible",
+            "--name",
+            "^Personal Files Copy Fixture$",
+        ]);
+        xdo(&["windowfocus", "--sync", &id]);
+        eprintln!(
+            "PASS actual Ubuntu Files/Nautilus clipboard interoperability in both directions"
+        );
+    }
+
     #[test]
     #[ignore = "Needs a real graphical display or xvfb-run; uses only temporary fixture files"]
     fn desktop_story() {
@@ -2508,5 +3206,6 @@ mod tests {
         drain();
         browser.window.close();
         drain();
+        copy_story(&app, root);
     }
 }

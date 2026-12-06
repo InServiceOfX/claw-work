@@ -171,3 +171,67 @@ zero warnings. The older core/UI prompts retain 26 wording warnings (12/14),
 and the CLI returns 1 for that warning-bearing inventory. It is not recorded
 as a clean lint pass. The feature is committed on
 feat/personal-files-trash-commands and is not merged to master.
+
+## Ubuntu file copy and paste — 2026-11-18
+
+Meaning approved in conversation following the read-only review. Source is
+isolated on feat/personal-files-clipboard; the unrelated original checkout was
+preserved. Changes are uncommitted; no push or merge was performed.
+
+### File-operation acceptance
+
+All 40 deterministic tests pass: the prior 27 plus 13 independently authored
+transfer tests covering mixed selections, nested/hidden contents, source byte
+integrity and permissions, broken/relative/recursive links, same-folder Keep
+Both names/extensions, Skip/Cancel, preexisting destination symlinks and their
+targets, a concurrent destination-name collision, directory self/descendant
+rejection through aliases, missing/unreadable sources, partial directories,
+unsupported special files, cancellation, duplicate selections, clipboard URI
+escaping/alias preservation and rejection of plain/remote/malformed/cut input.
+
+### Real desktop acceptance
+
+The opt-in GTK desktop_story passes on an isolated Xvfb display and private
+D-Bus session with temporary XDG preferences/Trash and synthetic files. It
+retains every prior browsing/tab/removal/command scenario and additionally
+verifies:
+
+- Real X11 Ctrl-click and Shift-click selection; right-click popup retaining
+  a highlighted group; real Ctrl+A, Ctrl+C and Ctrl+V.
+- Multiple files and folders pasted across tabs; navigation immediately after
+  Paste cannot redirect the captured destination or be overwritten on completion.
+- Copy/Paste context-menu actions after navigation within one tab; recursive
+  and hidden contents arrive while source files and locations remain intact.
+- Actual Keep Both, Skip and Cancel conflict dialogs; persistent copy result
+  errors; URI-only clipboard fallback and ordinary-text rejection.
+- Real native text copying/pasting in the path entry, explicit path-copy
+  commands and cancellation when closing during a worker conflict.
+- A separate real Ubuntu Files/Nautilus window pastes our mixed selection,
+  then copies a selected fixture file back into Personal Files. Nautilus's
+  native --select option identifies the source file and its own Ctrl+C writes
+  the clipboard; no synthetic replacement of that interoperability payload.
+
+Run the desktop story using the README's optional xdotool/Nautilus flags on
+an isolated X11 display/private D-Bus session for these physical and external
+app checks. The default GTK story also runs without those optional tools,
+using the shortcut dispatcher; do not describe that mode as physical input.
+Wayland-specific behavior and pointer-driven drag interoperability are not
+certified by this X11 run. Tests did not interact with existing user windows.
+
+### Build, source and PDD
+
+Formatting, strict all-target Clippy, Bash syntax, diff checks and all eleven
+prompt/output/dependency mappings pass. Full candidate-index privacy review
+passed using an isolated index; the real index was not staged. The stripped
+release and installed binary match SHA-256
+`b69b93454f5a0d94f831bf1169c2cb9e89e7aa7f39ac8f7d71ed72953d7158e9`.
+All dynamic dependencies resolve, --help succeeds and the Desktop Entry validates.
+Existing running copies were preserved; reopen normally to load the update.
+
+PDD apply recorded the intent then failed its local model architecture request
+without provider fallback. Prompts, independent acceptance story, source and
+tests are maintained directly. Deterministic contract lint reports zero
+errors, with 26 older core/UI wording warnings (12/14); the transfer prompt and
+copy/paste story have zero warnings. The warning-bearing command exits 1,
+so this is not described as a clean whole-inventory lint pass. No automated
+sync, generated machine contract or semantic story-detection success is claimed.

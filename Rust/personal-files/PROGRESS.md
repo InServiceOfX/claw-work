@@ -103,3 +103,28 @@ launcher startup pass. Three new human stories are approved. Contract lint has
 zero errors but 26 older core/UI wording warnings; no clean lint or automatic
 PDD sync claim. Committed on feat/personal-files-trash-commands. Not merged to master.
 Restart an already open window to load this release.
+
+## Approved Ubuntu file copy/paste — 2026-11-18
+
+Implemented on feat/personal-files-clipboard in an isolated worktree. Ctrl+C,
+toolbar Copy and cursor-attached Copy menus put selected files/folders on the
+desktop file clipboard. Ctrl+V, toolbar Paste and destination menus copy into
+the folder captured at invocation, across tabs or after same-tab navigation.
+Ctrl/Shift selection and Ctrl+A work; path-copy and text-entry behavior remain.
+The transfer module copies nested folders and links on a worker, protects
+existing destinations, asks Keep Both/Skip/Cancel, reports partial failures and
+cancels when the window closes. Sources remain unchanged.
+
+Verification: all 40 deterministic tests (27 existing plus 13 transfer tests),
+fmt and strict all-target Clippy pass. The full isolated GTK desktop story
+passes, including physical X11 keyboard/mouse input and actual Ubuntu Files
+clipboard copying in both directions. The prompt graph has 11 valid mappings.
+Full candidate-index privacy gate passed with the actual Git index untouched.
+Updated release is installed; close/reopen older windows to use it. Source
+changes are uncommitted; no merge or push. See docs/VERIFICATION.md.
+
+PDD apply captured the approved intent but failed at its local model request.
+Prompts, independent story and tests were maintained directly. Contract lint
+has zero errors and 26 existing core/UI wording warnings; new transfer prompt
+and copy/paste story are clean. Automated sync, generated contracts and semantic
+story detection are not claimed.

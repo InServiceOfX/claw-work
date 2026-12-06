@@ -41,8 +41,8 @@ local background image is supported and persists. Images stay outside Git.
 - Rust is authoritative. The human corrected the initially proposed Python
   technology after approving the behavior, and requested removal/sunsetting of
   Python after Rust parity. Rust passes the acceptance checks; Python is retired.
-- File creation, rename, general move, thumbnails and recursive folder sizes
-  remain outside this iteration. Explicit Trash/permanent deletion and short
+- General new-file creation, rename, move, thumbnails and recursive folder sizes
+  remain outside this iteration. Clipboard copying was approved on 2026-11-18. Explicit Trash/permanent deletion and short
   command execution were approved on 2026-11-08; see the current additions below.
 - No telemetry, network content processing, or automatic OS-default replacement.
 - Existing unrelated repository files must be preserved; feature branch only.
@@ -121,3 +121,30 @@ The exact approved PDD intake was attempted with local-only routing. It captured
 the event but failed at the local model request, with no provider fallback.
 Prompts, independent stories and implementation are maintained directly.
 Automated sync and generated contracts are not claimed.
+
+<!-- pdd-intent-entry:as-a-user-of-personal-files-in-claw-work-9ce006e9:start -->
+## As a user of Personal Files in claw-work,...
+
+- Intent event: [`docs/intents/intent__as-a-user-of-personal-files-in-claw-work-9ce006e9.md`](intents/intent__as-a-user-of-personal-files-in-claw-work-9ce006e9.md)
+- Change kind: `add`
+- Supersedes: none
+- Scope: `existing_pdd_subproject_change`
+- Technology: `rust`
+
+> As a user of Personal Files in claw-work, <personal-files-project> the Ubuntu Linux version I want to be able to copy and paste individual files, "groups" of files that are highlighted and selected, and directory or selected directories, copy and paste them into another folder whether in another tab, or same tab but different directory that i navigate to, etc. I want to be able to do it with the "conventioanl" key board shortcuts of ubuntu linux, a "right click" drop down menu attached to my cursor just like any other Ubuntu Linux Files application GUI.
+<!-- pdd-intent-entry:as-a-user-of-personal-files-in-claw-work-9ce006e9:end -->
+
+## Approved copy and paste — 2026-11-18
+
+Copy selected files, mixed groups and directories using Ctrl+C, toolbar Copy
+and pointer-attached context menus. Ctrl+V and Paste copy into the displayed
+folder after navigating or switching tabs. Ctrl/Shift selection and Ctrl+A work.
+Exchange copied local files with Ubuntu Files. Retain explicit path-copy
+commands and normal text editing. Copy recursively on a worker, preserving
+originals and symlinks. Conflicts offer Keep Both, Skip or Cancel without
+replacement or merging. Report errors/partial results; keep navigation usable.
+See user_stories/story__copy_paste.md and prompts/transfer_rust.prompt.
+
+Approved in conversation. PDD apply recorded this intent but failed its local
+model architecture request without provider fallback. Prompt graph, independent
+story, implementation and behavioral evidence are maintained directly.

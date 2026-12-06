@@ -32,7 +32,8 @@
       "core_rust.prompt",
       "appearance_rust.prompt",
       "operations_rust.prompt",
-      "commands_rust.prompt"
+      "commands_rust.prompt",
+      "transfer_rust.prompt"
     ],
     "priority": 3,
     "filename": "ui_rust.prompt",
@@ -129,6 +130,18 @@
     "priority": 2,
     "filename": "operations_rust.prompt",
     "filepath": "src/operations.rs",
+    "tags": [
+      "ubuntu",
+      "personal-files"
+    ]
+  },
+  {
+    "reason": "Safe local clipboard file copying",
+    "description": "Recursive copy with name-conflict decisions, cancellation and desktop clipboard formats",
+    "dependencies": [],
+    "priority": 2,
+    "filename": "transfer_rust.prompt",
+    "filepath": "src/transfer.rs",
     "tags": [
       "ubuntu",
       "personal-files"
