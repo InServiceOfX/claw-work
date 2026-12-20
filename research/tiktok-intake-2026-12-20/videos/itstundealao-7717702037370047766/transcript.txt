@@ -1,0 +1,40 @@
+This GitHub repo lets Claude doomscroll for you.
+So you get the best intel 24-7 without frying your brain.
+Someone just made it read 272 posts about GTA 6 for two cents.
+And then it pulled out the only ones worth watching.
+Okay, I found the site.
+So let's just create an account.
+It looks like they give us $1 to test it, which is great
+because I saw that it cost two cents to read 300 posts.
+So this should be good enough.
+I'm just going to copy the install instructions, paste it into Claude Code.
+Now I just have to paste this so it can install the doomscroll skills.
+Okay, it's installed so I should be able to write slash doomscroll.
+And there it is.
+And to test it, I'm going to tell it to find trending TikTok videos
+where someone makes a crazy claim about an AI skill or tool.
+I have to do this manually right now to find videos for Fact or Hype.
+So if this works, it's going to be great.
+I'm just going to give you a few minutes to finish.
+So let's see how it does.
+Okay, it's done.
+Before we look at the results, let's just see how much it cost in terms of Claude tokens.
+So it looks like it costs $3.96 of Claude tokens.
+And on Treg, it cost only two cents.
+Okay, let's look at the results.
+Because I said trending, it searched for videos that were posted in the last week.
+And it made 14 searches, found 89 videos and picked six of them for me.
+Okay, now I'm just going to watch all of them to see if I can find anyone that's actually good.
+The first one is already really good because there's someone talking about how they can make $3,000 from Claude.
+Okay, that is a crazy claim.
+It's found another one where someone's talking about editing 129 videos with Claude in a month.
+Okay, that's also really good.
+Okay, this is my favorite so far.
+It was posted one day ago and it's about someone building a website that it can charge $20,000.
+for with AI.
+And obviously, this is something I could easily make a video about.
+I've watched all six videos.
+Four of them were okay, but two of them were really good.
+And I can actually see myself making a video about it.
+Considering the simple prompt I gave it, it did really well.
+So I'm going to have to give this a 100% fact guys.
