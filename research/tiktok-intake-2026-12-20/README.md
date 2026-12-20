@@ -6,7 +6,7 @@ Speech is local Whisper large-v3-turbo, then corrected against burned-in caption
 
 | Video | Folder | What it is |
 | --- | --- | --- |
-| [@themarketinginternss 7721169493212400910](https://www.tiktok.com/@themarketinginternss/video/7721169493212400910) | [Stef prompting tips](videos/themarketinginternss-7721169493212400910/README.md) | ELI5, "mega swarms," a model list, a Willow rank card |
+| [@themarketinginternss 7721169493212400910](https://www.tiktok.com/@themarketinginternss/video/7721169493212400910) | [Stef prompting tips](videos/themarketinginternss-7721169493212400910/README.md) | Stefan Stoll, Foundable co-founder. ELI5, "mega swarms," a model list, a Willow rank card |
 | [@itstundealao 7717702037370047766](https://www.tiktok.com/@itstundealao/video/7717702037370047766) | [Treg doomscroll](videos/itstundealao-7717702037370047766/README.md) | Fact or Hype on `/doomscroll` |
 
 The Tunde clip uses the format in [tiktok-itstundealao-2026-11-06/themes/03-fact-or-hype-format.md](../tiktok-itstundealao-2026-11-06/themes/03-fact-or-hype-format.md). That November catalog is unchanged. This video is later.
@@ -15,6 +15,7 @@ The Tunde clip uses the format in [tiktok-itstundealao-2026-11-06/themes/03-fact
 
 | Name | Seen as | Link checked | Claim in the clip | What holds up |
 | --- | --- | --- | --- | --- |
+| Stefan Stoll | Interviewer says Stef. Same account's team intro lists Steph next to Wesley. | [foundable.com/about](https://foundable.com/about), [press](https://foundable.com/press), [legit page](https://foundable.com/blog/is-foundable-legit) | "Top three prompter in the world," Willow rank 3rd last week. | Co-founder of Foundable / Autono Labs, Inc., with Wesley Lin. San Francisco, founded April 10, 2026. The Willow card shows 3rd last week and no name. Willow's board ranks words dictated, not prompting. No personal bio or photo match beyond the company's pages and the account that films him. |
 | Treg `/doomscroll` | Install line `npx skills add superdesigndev/treg --skill doomscroll`. Header "Treg (OpenRouter for Tools)." | [github.com/superdesigndev/treg](https://github.com/superdesigndev/treg), [treg.to/doomscroll](https://treg.to/doomscroll), [skills.sh skill page](https://www.skills.sh/superdesigndev/treg/doomscroll) | Agent reads recent posts and returns the ones worth watching. Demo: 272 GTA 6 posts for $0.02. This run: 89 TikToks, 14 searches, $0.02 on Treg, $3.96 Claude session. Verdict spoken as "100% fact." | Repo exists. GitHub license field was `NOASSERTION` on 2026-12-20. About 11.2K stars then. The $0.02 and $3.96 are both on screen. "Fact" means he would make videos from the picks, not that the money claims in those TikToks are true. The on-screen log includes a failed merge-script step. |
 | Willow | Card: "Rank (Last Week) 3rd," captioned "top three prompter." | [willowvoice.com](https://willowvoice.com/), [leaderboard](https://willowvoice.com/leaderboard) | 3rd last week is proof he is a top-three prompter. | Willow is a dictation product. That board ranks words dictated. The card in frame shows no name. The clip equates the two scores. |
 | Claude Code, Codex, Antigravity | Spoken and captioned as harnesses to switch between. | Not re-fetched. Names are the captions. | Don't fixate on one. | Preference, not a bake-off. |
