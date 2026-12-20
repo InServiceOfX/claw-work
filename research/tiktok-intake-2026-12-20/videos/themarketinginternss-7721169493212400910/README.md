@@ -37,17 +37,19 @@ The interviewer walks up to someone he calls Stef, shows a Willow rank card, and
 
 ## Who he is
 
-The interviewer only says Stef. The same account's other videos are the Foundable team in San Francisco. A TikTok listing for their team intro names "Luke, Max, David, Miguel, Elon, Wesley, and Steph." On a November 6, 2026 Foundable launch reel, Luke asks "Yo, Steph, how do I get started?" and Steph answers as the person who explains the product. Foundable's own pages name the co-founders as Stefan Stoll and Wesley Lin. The AlternativeTo page for Foundable was added by the account Stefan-Stoll-8130.
+The interviewer says Stef and never a last name. The Willow card in this frame has no name on it. A second pass found no personal account that states a surname, job, or profile URL for this Stef.
 
-That is the match: Stef in this clip is Stefan Stoll, co-founder of Foundable. No independent photo, school, or personal site was found that shows the face, and the Willow card in this frame has no name on it. The last name comes from the company's pages, not from the clip.
+The account is attached to Foundable, and that is as far as the public record goes. Instagram [@themarketinginterns](https://www.instagram.com/themarketinginterns/) uses the name The Marketing Interns and says it is interning at [@joinfoundable](https://www.instagram.com/joinfoundable/). One post says "This is the team behind Foundable." The reel captioned "Meet the team behind @joinfoundable" ([DeYioIggHE8](https://www.instagram.com/reel/DeYioIggHE8/)) does not name Stef. A TikTok Discover blurb that lists "Luke, Max, David, Miguel, Elon, Wesley, and Steph" is an AI summary of a listing, and that name list is not in the Instagram caption that was checked.
 
-Foundable is the product. Autono Labs, Inc., a Delaware corporation, operates it. The press page says founded April 10, 2026, headquarters San Francisco. Ted is the AI employee in the product. Public profiles: [foundable.com/about](https://foundable.com/about), [press](https://foundable.com/press), [is Foundable legit](https://foundable.com/blog/is-foundable-legit), [X](https://x.com/joinfoundable), [GitHub Autono-Labs](https://github.com/Autono-Labs). The GitHub org has no public members. A personal LinkedIn for Stefan Stoll did not turn up in search.
+Foundable's own pages name co-founders Stefan Stoll and Wesley Lin ([about](https://foundable.com/about), [press](https://foundable.com/press)). The AlternativeTo page for Foundable was added by the account Stefan-Stoll-8130. A November 6, 2026 Facebook reel from The Marketing Interns has Luke say "Yo, Steph, how do I get started?" ([reel](https://www.facebook.com/reel/1400421608542337/)). None of that shows this face is Stefan Stoll. The earlier note that treated them as the same person was a guess. It is withdrawn.
 
-The Marketing Interns account is the company's content series. Its own descriptions say a six-person San Francisco team and claim on the order of 100 million views. Those view totals are the account's claim.
+His shirt's white chest wordmark reads "Linea" in the clearest frames. A final "r" is covered or unclear, so it is not established as Linear merch.
 
-## The rank card is dictation, presented as prompting
+## The rank card is a personal dictation share, and the public 3rd place is not him
 
-The proof shot is a Willow card, last-week rank 3rd. No name is visible on the card in this frame. [Willow](https://willowvoice.com/) is an AI dictation product, and the board it tells people to post is a dictation leaderboard: [willowvoice.com/leaderboard](https://willowvoice.com/leaderboard). The clip's spoken line treats that 3rd-place card as "the top three prompter in the world." Word volume and prompt quality are different scores. The card does not show a prompting eval.
+The proof shot is a Willow card, "Rank (Last Week)" and a large "3rd," captioned "top three prompter." [Willow](https://willowvoice.com/) is a dictation app. Staff described the board as who dictated the most words, with a personal card for rank and time saved ([Lawrence Liu](https://x.com/LiuLawrence45/status/2115517206473949581)). Word volume and prompt quality are different scores.
+
+Logged out, the public leaderboard's third-place row is a hardcoded placeholder. It does not change for Last Week. The placeholder is initials EM, United States, badged "You," 26,431,456 words and 69,416 minutes. Live rows load only for a signed-in session, and a week-range request with no token is rejected ([leaderboard client](https://app.willowvoice.com/assets/leaderboard-CkW2cEen.js), [week API](https://api.willowvoice.com/api/v2/leaderboard?range=week)). That public entry is not Stef. His own card, if real, is a signed-in share, and there is no public dated ranking to check it against.
 
 ## What transfers
 
