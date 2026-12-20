@@ -1,0 +1,66 @@
+I'm with the top three prompter in the world.
+Let's go see if he has any tips for us.
+Yo, Stef, you have any tips?
+Yeah, 100%.
+Favorite one, ELI5.
+Have you ever been on Claude Code or Codex
+and you get this output
+and it's really hard to read and understand?
+Now, don't get me wrong.
+If you sit for like five, 10 minutes straight,
+you can probably understand it.
+But what if you just hit ELI5?
+ELI5 stands for explain like I'm five
+and you throw this magical thing in
+and then whenever it comes out,
+it's gonna be very easy to read.
+So I highly recommend that.
+My next tip is swarms.
+So recently, you guys might've seen this trend.
+There is a famous streamer saying mega swarms.
+Now, although it might seem funny,
+it's actually a really good idea.
+Before it used to be called
+like just spawn up a lot of parallel sub agents.
+Now people are saying mega swarms.
+I even say mega swarms.
+The idea here is if you're gonna finish a task
+with Claude Code Codex or whatever, right?
+And let's say you have a bunch of stuff you need to do.
+You could go one by one,
+each task on its own and it would take forever.
+Or you can say mega swarms.
+And mega swarms, not only is it gonna be more intensive
+on a current task,
+but it can also do multiple tasks at once.
+And then the whole idea is it just accelerates.
+Instead of spending 10 hours on something,
+maybe you get done an hour.
+So I really recommend, you know,
+either saying mega swarms
+or spawn multiple parallel sub agents, either or.
+I think the final tip I'll have to say is
+don't become fixated too much on one software.
+Whether it's you're really big on Claude Code,
+you're really big on Codex,
+you're really big on Antigravity,
+whatever it might be,
+don't be afraid to try new things out.
+I've realized that certain harnesses,
+certain models are better at certain things.
+Of course, keep things simple.
+You should only be using a few
+of the frontier models in my opinion.
+You know, don't be doing some Kimi, Qwen,
+none of that, right?
+Stick to Neon, Opus, Fable, Astra.
+These are the greatest models to work with.
+But yeah, don't be afraid to switch it up.
+One bonus tip that I really,
+really think is strong
+is invest in a prompting microphone.
+It picks up more words.
+It's easy to use.
+I really recommend it.
+Awesome. Thank you, Stef.
+Anytime.

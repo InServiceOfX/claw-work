@@ -1,0 +1,160 @@
+1
+00:00:00,000 --> 00:00:02,520
+This GitHub repo lets Claude doomscroll for you.
+
+2
+00:00:02,520 --> 00:00:05,480
+So you get the best intel 24-7 without frying your brain.
+
+3
+00:00:05,480 --> 00:00:09,800
+Someone just made it read 272 posts about GTA 6 for two cents.
+
+4
+00:00:09,800 --> 00:00:11,680
+And then it pulled out the only ones worth watching.
+
+5
+00:00:13,680 --> 00:00:14,680
+Okay, I found the site.
+
+6
+00:00:14,680 --> 00:00:16,120
+So let's just create an account.
+
+7
+00:00:16,120 --> 00:00:18,640
+It looks like they give us $1 to test it, which is great
+
+8
+00:00:18,640 --> 00:00:21,440
+because I saw that it cost two cents to read 300 posts.
+
+9
+00:00:21,440 --> 00:00:22,400
+So this should be good enough.
+
+10
+00:00:22,400 --> 00:00:25,480
+I'm just going to copy the install instructions, paste it into Claude Code.
+
+11
+00:00:25,480 --> 00:00:28,720
+Now I just have to paste this so it can install the doomscroll skills.
+
+12
+00:00:28,720 --> 00:00:31,400
+Okay, it's installed so I should be able to write slash doomscroll.
+
+13
+00:00:31,400 --> 00:00:32,200
+And there it is.
+
+14
+00:00:32,200 --> 00:00:35,880
+And to test it, I'm going to tell it to find trending TikTok videos
+
+15
+00:00:35,880 --> 00:00:41,160
+where someone makes a crazy claim about an AI skill or tool.
+
+16
+00:00:41,160 --> 00:00:43,920
+I have to do this manually right now to find videos for Fact or Hype.
+
+17
+00:00:43,920 --> 00:00:45,400
+So if this works, it's going to be great.
+
+18
+00:00:45,400 --> 00:00:46,800
+I'm just going to give you a few minutes to finish.
+
+19
+00:00:46,800 --> 00:00:47,760
+So let's see how it does.
+
+20
+00:00:47,760 --> 00:00:48,520
+Okay, it's done.
+
+21
+00:00:48,520 --> 00:00:53,040
+Before we look at the results, let's just see how much it cost in terms of Claude tokens.
+
+22
+00:00:53,040 --> 00:00:56,600
+So it looks like it costs $3.96 of Claude tokens.
+
+23
+00:00:56,600 --> 00:00:58,280
+And on Treg, it cost only two cents.
+
+24
+00:00:58,280 --> 00:00:59,600
+Okay, let's look at the results.
+
+25
+00:00:59,600 --> 00:01:03,160
+Because I said trending, it searched for videos that were posted in the last week.
+
+26
+00:01:03,160 --> 00:01:07,800
+And it made 14 searches, found 89 videos and picked six of them for me.
+
+27
+00:01:07,800 --> 00:01:11,000
+Okay, now I'm just going to watch all of them to see if I can find anyone that's actually good.
+
+28
+00:01:11,000 --> 00:01:15,400
+The first one is already really good because there's someone talking about how they can make $3,000 from Claude.
+
+29
+00:01:15,400 --> 00:01:16,920
+Okay, that is a crazy claim.
+
+30
+00:01:16,920 --> 00:01:21,480
+It's found another one where someone's talking about editing 129 videos with Claude in a month.
+
+31
+00:01:21,480 --> 00:01:22,840
+Okay, that's also really good.
+
+32
+00:01:22,840 --> 00:01:24,120
+Okay, this is my favorite so far.
+
+33
+00:01:24,120 --> 00:01:27,960
+It was posted one day ago and it's about someone building a website that it can charge $20,000.
+
+34
+00:01:27,960 --> 00:01:29,080
+for with AI.
+
+35
+00:01:29,080 --> 00:01:31,320
+And obviously, this is something I could easily make a video about.
+
+36
+00:01:31,320 --> 00:01:32,600
+I've watched all six videos.
+
+37
+00:01:32,600 --> 00:01:34,920
+Four of them were okay, but two of them were really good.
+
+38
+00:01:34,920 --> 00:01:36,680
+And I can actually see myself making a video about it.
+
+39
+00:01:36,680 --> 00:01:38,920
+Considering the simple prompt I gave it, it did really well.
+
+40
+00:01:38,920 --> 00:01:48,040
+So I'm going to have to give this a 100% fact guys.
+

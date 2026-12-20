@@ -53,3 +53,11 @@ transcripts. Preserve both evidence trails rather than replacing one with the ot
 
 ### Rebase resolution
 Combined the add/add README and PROGRESS conflicts with the latest `master`, retaining the folder-based ingest, PLAYBOOK/YouTube/tooling context, caption-backed source notes, watchlist, provenance and pending verification. Existing equivalent commits were skipped by Git; no source content was intentionally dropped.
+
+## 2026-12-20: Stef prompting tips and Treg doomscroll
+
+Notes, transcripts, screenshots, claims, and product links:
+
+[research/tiktok-intake-2026-12-20](../../../research/tiktok-intake-2026-12-20/README.md)
+
+Media stays in workspace `Data/Public/tiktoks/` and is not in git. Same rule as the folder-based ingest: commit the notes and the chosen JPGs, not the mp4 or wav.

@@ -79,6 +79,8 @@ The [7686156516189080854](https://www.tiktok.com/@itstundealao/video/76861565161
 6. **Source conflicts:** VoiceStudio and claude-watch owner attribution unresolved.
 7. **Correlation not causation:** Format/views correlation observed, not a causal claim.
 
+A later Fact or Hype video, Treg `/doomscroll` (2026-12-10, parsed 2026-12-20), is in [tiktok-intake-2026-12-20](../tiktok-intake-2026-12-20/README.md). It is not part of this November catalog.
+
 ## Privacy notes
 
 - No private information, employer details, or personal paths.
