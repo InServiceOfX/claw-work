@@ -48,4 +48,4 @@ Sources used while parsing the six TikToks. All are public. Paid products are na
 ## DJ tonal play
 
 - The Phil Harris TikTok itself (Ableton Live + Pioneer CDJ hot cues + Pioneer DJS-1000 Scale Mode).
-- Mixxx analog is derived in `themes/06-djphilharris-tonal-play.md` (Mixxx has no Pioneer-style Scale Mode on samplers).
+- The note and auto-captions moved to claw-dj `docs/research/phil-harris-tonal-play/06-djphilharris-tonal-play.md`. The 2026-11-05 Mixxx analog (no Pioneer-style Scale Mode; hot-cue file or several samplers) stays there as history. The running experiment is claw-dj `hands/pitch_play.py`.

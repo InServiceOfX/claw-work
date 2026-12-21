@@ -13,9 +13,9 @@ Source request: document the Claude / AI-edit skills the creators teach, plus on
 | Jam \| AI & Marketing | [@jamout.ai](https://www.tiktok.com/@jamout.ai) | [7695100487216975118](https://www.tiktok.com/@jamout.ai/video/7695100487216975118) | 241s | 432,400 / 26,000 / 906 | Audio-prompt "video editor" skill + HyperFrames | [themes/03-jamout-video-editor.md](themes/03-jamout-video-editor.md) |
 | Adam Stewart | [@adamstewartmarketing](https://www.tiktok.com/@adamstewartmarketing) | [7696038654904503560](https://www.tiktok.com/@adamstewartmarketing/video/7696038654904503560) | 33s | 190,300 / 7,529 / 2,298 | Claude Code talking-head edit + HyperFrames | [themes/04-adamstewart-claude-code.md](themes/04-adamstewart-claude-code.md) |
 | Chase AI | [@chase_ai_](https://www.tiktok.com/@chase_ai_) | [7693602525081111821](https://www.tiktok.com/@chase_ai_/video/7693602525081111821) | 849s | 253,700 / 18,100 / 123 | Procedural JS canvas video (not Remotion-required) | [themes/05-chase-ai-javascript.md](themes/05-chase-ai-javascript.md) |
-| Phil Harris | [@djphilharris](https://www.tiktok.com/@djphilharris) | [7694719261549317379](https://www.tiktok.com/@djphilharris/video/7694719261549317379) | 61s | 14,400 / 401 / 7 | DJ tonal play (Ableton/CDJ/sampler → Mixxx analog) | [themes/06-djphilharris-tonal-play.md](themes/06-djphilharris-tonal-play.md) |
+| Phil Harris | [@djphilharris](https://www.tiktok.com/@djphilharris) | [7694719261549317379](https://www.tiktok.com/@djphilharris/video/7694719261549317379) | 61s | 14,400 / 401 / 7 | DJ tonal play (Ableton/CDJ/sampler → Mixxx analog) | [claw-dj note](https://github.com/InServiceOfX/claw-dj/blob/master/docs/research/phil-harris-tonal-play/06-djphilharris-tonal-play.md) |
 
-Auto-captions (cleaned spoken text) live in `transcripts/`. Chosen stills (720px wide, readable UI, not raw high-res dumps) live in `screenshots/<creator>/`, except the Phil Harris stills, which moved to [claw-dj](https://github.com/InServiceOfX/claw-dj/tree/master/docs/research/screenshots/djphilharris). The original notes and auto-captions remain here.
+Auto-captions (cleaned spoken text) live in `transcripts/`. Chosen stills (720px wide, readable UI, not raw high-res dumps) live in `screenshots/<creator>/`. The Phil Harris stills, note, and auto-captions moved to claw-dj `docs/research/phil-harris-tonal-play/` and `docs/research/screenshots/djphilharris/`. They are no longer in this folder.
 
 ## Theme map
 
@@ -24,7 +24,7 @@ Auto-captions (cleaned spoken text) live in `transcripts/`. Chosen stills (720px
 3. **Skill packaging / audio prompt injection.** Jam talks to the viewer's AI through the phone mic and dictates a `video editor` skill (9 rules, FFmpeg, Whisper, Node.js, HyperFrames, symlink `.agents/skills` → `.claude/skills`).
 4. **Procedural motion graphics in JavaScript.** Chase: Claude writes `frame(t)` on HTML canvas, Playwright captures frames, FFmpeg muxes an MP4. Self-critique via contact sheets. Open plugin: `cth9191/animate` (MIT, ~1.5k★).
 5. **Comment / bio lead magnets.** Sarah ("edit"), Adam ("CLAUDE"), Jam ("JAM" / link in bio) gate extras. Brian does not. Chase pitches a paid community in a pinned comment but the method and GitHub skill are shown in-video. Free substitutes are listed in `PUBLIC-EXTRAS.md`.
-6. **DJ tonal play (claw-dj / Mixxx).** Phil shows Ableton pitch-duplication + Pioneer CDJ hot cues, or a Pioneer DJS-1000 in Scale Mode. Mixxx workarounds: pre-produced hot-cue track, or multiple samplers at different pitches. This folder is the Mixxx-facing note; product code stays in InServiceOfX/claw-dj.
+6. **DJ tonal play (claw-dj / Mixxx).** Phil shows Ableton pitch-duplication + Pioneer CDJ hot cues, or a Pioneer DJS-1000 in Scale Mode. The note and auto-captions moved to claw-dj `docs/research/phil-harris-tonal-play/`. The running experiment is that repo's `hands/pitch_play.py`, not the hot-cue file or multi-sampler workaround written in the 2026-11-05 note.
 
 ## Follow-through
 
