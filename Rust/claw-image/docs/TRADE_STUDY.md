@@ -9,23 +9,27 @@ GeForce RTX 3060 (12 GB) and on a laptop GeForce RTX 3070 (8 GB)? Measured on
 | Card | Weights | Placement | GPU memory | Host memory | Time per step |
 | --- | --- | --- | --- | --- | --- |
 | RTX 3060, 12 GB | BF16 (GGUF) | 23 blocks resident, 9 streamed | 11426 MiB | 3745 MiB page-locked | 3.06 s |
-| RTX 3070 Laptop, 8 GB | BF16 (GGUF) | 14 blocks resident, 18 streamed | 7338 MiB | 7489 MiB page-locked | 3.1 to 3.3 s |
+| RTX 3070 Laptop, 8 GB | BF16 (GGUF) | 14 blocks resident, 18 streamed | 7338 MiB | 7489 MiB page-locked | 3.1 to 3.4 s |
 | the same, with less host memory | Q8_0 (GGUF) | 26 blocks resident, 6 streamed | 7310 MiB | 1327 MiB page-locked | 3.0 to 3.2 s |
 
 Both cards run BF16, the unquantized file, so no quality is given up. It costs no time: the
 transfers overlap with the arithmetic, and no expansion is needed.
 
 The price is host memory that cannot be swapped out. On the laptop this is half of the
-16 GB: a run left 1784 MiB available and moved about 350 MiB of other programs to swap. The
+16 GB: runs left 1.5 to 1.8 GB available and moved about 350 MiB of other programs to swap. The
 program refuses to start if less than 1 GiB would remain.
 
 Q8_0 is the choice whenever host memory is short. Its images differ from those of BF16 by
-1.3 to 1.8 times as much as the images of one file differ between the two GPUs.
+1.3 to 1.9 times as much as the images of one file differ between the two GPUs.
+
+On the laptop, cooling adds time to long batches: with `temperature_limit: 84` a batch of
+eight images paused 47 times for 160 s in all, 20 s per image, and stayed at or below 87
+degrees Celsius. A single image from a new prompt took 62 s from the command to the PNG file.
 
 What would change the choice:
 
-- *Less host memory.* Use Q8_0 if less than about 6000 MiB are available on the
-  desktop, or less than 8724 MiB on the laptop.
+- *Less host memory.* Use Q8_0 if less than 4824 MiB are available on the desktop,
+  or less than 8724 MiB on the laptop.
 - *Larger images.* The working memory grows with the number of pixels, so that more blocks
   are streamed. `claw-image check` prints the plan.
 - *Other programs on the GPU.* The plan uses the memory that is free at the start.
@@ -62,7 +66,7 @@ since the text encoder, the decoder and the adapters are safetensors files.
 | Q4_K_M | 4.5 GB | 7.4 % | 0.261 (0.192 to 0.366) | 19.8 dB | 5130 MiB | 3.18 s |
 | FP8 E4M3, lower bound | 7.1 GB | 2.7 % | not run | | | |
 | *noise floor: Q8_0 on both cards* | | 0 | 0.069 (0.026 to 0.092) | 32.5 dB | | |
-| *noise floor: BF16 on both cards, 4 images* | | 0 | 0.064 (0.028 to 0.122) | 33.7 dB | | |
+| *noise floor: BF16 on both cards* | | 0 | 0.059 (0.018 to 0.122) | 33.7 dB | | |
 
 GPU memory is what the program allocated on the RTX 3060; the driver needs about 300 MiB
 more. BF16 also needs 3745 MiB of page-locked host memory there. The other files fit on

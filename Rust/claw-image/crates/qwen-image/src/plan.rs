@@ -72,8 +72,8 @@ impl MemoryPlan {
                 ensure!(
                     host_bytes <= host_budget,
                     "{count} of {} blocks do not fit in {} MiB of GPU memory and need {} MiB \
-                     of page-locked host memory; the host budget is {} MiB. Use a smaller \
-                     weight file or a smaller image",
+                     of page-locked host memory; the host budget is {} MiB. Free host \
+                     memory, or use a smaller weight file or a smaller image",
                     shape.blocks,
                     mib(device_budget),
                     mib(host_bytes),

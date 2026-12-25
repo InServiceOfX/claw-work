@@ -50,8 +50,9 @@ source. A shared misreading would pass them. The next section is the check again
   on both cards. They show what the prompts ask for, including the lettering of a sign
   given in quotation marks and hands that hold small tools.
 - *Repeatability.* Two runs with the same profile, job and seed on one card gave identical
-  latent arrays (three images, separate processes). The two cards do not agree bit for bit:
-  the median relative difference of the latent arrays is 0.069.
+  latent arrays (three images on the desktop, four on the laptop, separate processes). The
+  two cards do not agree bit for bit: the median relative difference of the latent arrays
+  is 0.06 to 0.07.
 - *Attention kernels.* Replacing the materialized by the fused kernel changes the latent
   arrays by 0.02 to 0.12, the size of the difference between the two cards.
 - *Speed and memory.* See [TRADE_STUDY.md](TRADE_STUDY.md). The linear products run close to

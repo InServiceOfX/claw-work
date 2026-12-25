@@ -7,7 +7,7 @@
 # because the transfers overlap with the arithmetic.
 #
 # Expected: 3.1 s per step, 25 s per image, 11426 MiB of GPU memory.
-# With less than about 6000 MiB of available host memory use the Q8_0 file: nothing is streamed,
+# This needs 4824 MiB of available host memory. With less, use the Q8_0 file: no streaming,
 # 3.2 s per step, 8194 MiB of GPU memory, images very close to those of BF16.
 # See Rust/claw-image/docs/TRADE_STUDY.md.
 
@@ -37,7 +37,8 @@ sampler:
 # ─── Memory ───────────────────────────────────────────────────────────────────
 memory:
   # gpu_mib: 11500          # default: the free GPU memory
-  # host_mib: 4000          # page-locked; default: available memory minus 2 GiB
+  host_mib: 3800            # page-locked; at least 1 GiB more must be available. Larger
+                            # images need more. Default: available memory minus 2 GiB
   mlp_strip: 4096           # smaller values save GPU memory
   decoder_workspace_mib: 256
   keep_files_cached: false  # true keeps the files in the page cache

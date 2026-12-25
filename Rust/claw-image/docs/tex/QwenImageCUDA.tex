@@ -750,7 +750,7 @@ the formats Q5\_K and Q4\_K.
 With BF16 the program streams $S=9$ of the 32 blocks. Their transfer takes about $0.6$~s per
 step, less than the $3$~s of arithmetic, and as Proposition~\ref{prop:streaming} predicts,
 no time is lost: BF16 is faster than Q8\_0, which has to be expanded. On the RTX~3070 with
-8~GB, $S=18$ blocks are streamed and a step takes $3.1$ to $3.3$~s; with Q8\_0 and $S=6$ it
+8~GB, $S=18$ blocks are streamed and a step takes $3.1$ to $3.4$~s; with Q8\_0 and $S=6$ it
 takes $3.0$ to $3.2$~s.
 
 The latent errors are large compared with the errors of the weights, because the solution
