@@ -1,12 +1,46 @@
-device: 0
+# Profile: Qwen-Image 2.1, unquantized (BF16), for a GeForce RTX 3060 with 12 GB
+# Source: chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized
+# GGUF: qwen-image-2.1-step90000-BF16.gguf (14.2 GB)
+#
+# The best weights that this card can run. At 1024 x 1024, 23 of the 32 blocks stay on
+# the GPU; 9 are streamed from 3.7 GB of page-locked host memory. Streaming costs no time,
+# because the transfers overlap with the arithmetic.
+#
+# Expected: 3.1 s per step, 25 s per image, 11.4 GB of GPU memory.
+# With less than about 6 GB of free host memory use the Q8_0 file: nothing is streamed,
+# 3.2 s per step, 8.5 GB of GPU memory, images very close to those of BF16.
+# See Rust/claw-image/docs/TRADE_STUDY.md.
+
+# ─── GPU ──────────────────────────────────────────────────────────────────────
+device: 0                   # CUDA's own numbering; `claw-image devices` lists it
+
+# ─── Model files ──────────────────────────────────────────────────────────────
 model:
-  transformer: /path/to/transformer.gguf
+  transformer: /path/to/local/models/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized/qwen-image-2.1-step90000-BF16.gguf
   adapter:
-    path: /path/to/adapter.safetensors
-  text_encoder: /path/to/text_encoder
-  tokenizer: /path/to/processor/tokenizer.json
-  decoder: /path/to/vae
+    path: /path/to/local/models/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1/chatrlabs-omni-turbo-8step-fp32.safetensors
+    strength: 1.0
+  text_encoder: /path/to/local/models/Qwen/Qwen-Image-2.1/text_encoder
+  tokenizer: /path/to/local/models/Qwen/Qwen-Image-2.1/processor/tokenizer.json
+  decoder: /path/to/local/models/Qwen/Qwen-Image-2.1/vae
+
+# ─── Sampler ──────────────────────────────────────────────────────────────────
+# These belong to the 8-step adapter. Without an adapter use
+#   steps: 35, guidance: 5.0, terminal_level: 0.02
+# which evaluates the transformer 70 times instead of 8.
 sampler:
   steps: 8
   guidance: 1.0
   terminal_level: null
+
+# ─── Memory ───────────────────────────────────────────────────────────────────
+memory:
+  # gpu_mib: 11500          # default: the free GPU memory
+  # host_mib: 4000          # page-locked; default: available memory minus 2 GiB
+  mlp_strip: 4096           # smaller values save GPU memory
+  decoder_workspace_mib: 256
+  keep_files_cached: false  # true keeps the files in the page cache
+  attention: fused          # or `materialized`, for comparison
+
+# Encoding a new prompt reads 16 GB from disk; a cached prompt takes no time.
+prompt_cache: /path/to/cache/claw-image-prompts
