@@ -20,6 +20,9 @@ pub struct Profile {
     pub sampler: Sampler,
     #[serde(default)]
     pub memory: Memory,
+    /// Pause between steps when the GPU reaches this temperature in degrees Celsius,
+    /// until it is 4 degrees cooler.
+    pub temperature_limit: Option<i32>,
     /// Directory for encoder outputs, reused when a prompt occurs again.
     pub prompt_cache: Option<PathBuf>,
 }
@@ -76,7 +79,7 @@ pub struct Memory {
     /// GPU memory that may be used. Default: what is free at the start.
     pub gpu_mib: Option<usize>,
     /// Page-locked host memory for streamed blocks. Default: the available memory
-    /// minus 2 GiB.
+    /// minus 2 GiB. A stated value must leave 1 GiB available.
     pub host_mib: Option<usize>,
     pub mlp_strip: usize,
     pub decoder_workspace_mib: usize,

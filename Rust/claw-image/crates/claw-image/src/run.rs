@@ -31,6 +31,21 @@ fn available_host_bytes() -> Result<usize> {
         .context("MemAvailable is missing from /proc/meminfo")
 }
 
+/// Page-locked memory that may be used, in bytes. Page-locked memory cannot be swapped out,
+/// so 1 GiB stays with the system even if the profile states a budget, and 2 GiB otherwise.
+fn host_budget(host_mib: Option<usize>, available: usize) -> Result<usize> {
+    let Some(mib) = host_mib else {
+        return Ok(available.saturating_sub(2048 * MIB));
+    };
+    ensure!(
+        (mib + 1024) * MIB <= available,
+        "memory.host_mib is {mib}, but only {} MiB of host memory are available, and 1024 MiB \
+         must stay free",
+        available / MIB
+    );
+    Ok(mib * MIB)
+}
+
 /// Options of the denoising phase under the limits of the profile.
 pub fn denoise_options(profile: &Profile, gpu: &Context) -> Result<DenoiseOptions> {
     let (free, _) = gpu.memory()?;
@@ -45,18 +60,7 @@ pub fn denoise_options(profile: &Profile, gpu: &Context) -> Result<DenoiseOption
         }
         None => free,
     };
-    let available = available_host_bytes()?;
-    let host_budget = match profile.memory.host_mib {
-        Some(mib) => {
-            ensure!(
-                mib * MIB <= available,
-                "memory.host_mib is {mib}, but only {} MiB of host memory are available",
-                available / MIB
-            );
-            mib * MIB
-        }
-        None => available.saturating_sub(2048 * MIB),
-    };
+    let host_budget = host_budget(profile.memory.host_mib, available_host_bytes()?)?;
     Ok(DenoiseOptions {
         transformer: profile.model.transformer.clone(),
         adapter: profile
@@ -69,6 +73,7 @@ pub fn denoise_options(profile: &Profile, gpu: &Context) -> Result<DenoiseOption
         mlp_strip: profile.memory.mlp_strip,
         attention: profile.memory.attention.kernel(),
         keep_cached: profile.memory.keep_files_cached,
+        temperature_limit: profile.temperature_limit,
     })
 }
 
@@ -210,6 +215,7 @@ pub fn generate(profile: &Profile, job: &Job, overwrite: bool) -> Result<Vec<Pat
                 eprintln!(" after {:.1} s", start.elapsed().as_secs_f64());
             }
         }
+        Progress::Cooled(seconds) => status(&format!("paused {seconds:.0} s to cool the GPU")),
         Progress::Step(image, step, steps, seconds) => {
             status(&format!(
                 "image {} of {}: step {step} of {steps}, {seconds:.2} s",
@@ -236,6 +242,9 @@ pub fn generate(profile: &Profile, job: &Job, overwrite: bool) -> Result<Vec<Pat
     )?;
     let mut written = Vec::new();
     for ((image, latent), request) in images.iter().zip(&latents).zip(&requests) {
+        if let Some(limit) = profile.temperature_limit {
+            gpu.cool_down(limit)?;
+        }
         let start = Instant::now();
         let pixels = decoder.decode(&latent.values, latent.size)?;
         let decode_seconds = start.elapsed().as_secs_f64();
@@ -311,4 +320,21 @@ pub fn check(profile: &Profile, job: &Job) -> Result<MemoryPlan> {
     let gpu = Context::new(profile.device)?;
     let options = denoise_options(profile, &gpu)?;
     plan(profile, &options, &prompts, &requests)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_budget_leaves_memory_to_the_system() {
+        // Default: 2 GiB remain, and a nearly full machine gives no budget.
+        assert_eq!(host_budget(None, 9000 * MIB).unwrap(), 6952 * MIB);
+        assert_eq!(host_budget(None, 1000 * MIB).unwrap(), 0);
+        // An explicit budget may go to 1 GiB, and is refused beyond.
+        assert_eq!(host_budget(Some(7700), 8724 * MIB).unwrap(), 7700 * MIB);
+        let error = host_budget(Some(7700), 8723 * MIB).unwrap_err().to_string();
+        assert!(error.contains("memory.host_mib is 7700"), "{error}");
+        assert!(error.contains("8723 MiB"), "{error}");
+    }
 }

@@ -52,8 +52,11 @@ attention kernel needs at least 8.0.
 - *GPU.* The program computes a plan before it allocates anything. Blocks that do not fit
   stay in page-locked host memory and are copied while other blocks are computed.
   `memory.gpu_mib` and `memory.host_mib` set limits; without them the program uses the
-  free GPU memory and the available host memory minus 2 GiB. A job that does not fit is
-  refused with the numbers.
+  free GPU memory and the available host memory minus 2 GiB. At least 1 GiB of host
+  memory must remain. A job that does not fit is refused with the numbers.
+- *Temperature.* With `temperature_limit: 84` in the profile, the program waits between two
+  steps whenever the GPU has reached 84 degrees Celsius, until it is 4 degrees cooler. A
+  laptop needs this for long batches.
 - *Encoder.* The 16 GB of the text encoder are read from disk layer by layer for each new
   set of prompts. That takes about 90 s from a hard disk. With `prompt_cache` set, a
   repeated prompt takes no time.

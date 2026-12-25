@@ -3,16 +3,17 @@
 # GGUF: qwen-image-2.1-step90000-BF16.gguf (14.2 GB)
 #
 # The best weights that this card can run. At 1024 x 1024, 23 of the 32 blocks stay on
-# the GPU; 9 are streamed from 3.7 GB of page-locked host memory. Streaming costs no time,
+# the GPU; 9 are streamed from 3745 MiB of page-locked host memory. Streaming costs no time,
 # because the transfers overlap with the arithmetic.
 #
-# Expected: 3.1 s per step, 25 s per image, 11.4 GB of GPU memory.
-# With less than about 6 GB of free host memory use the Q8_0 file: nothing is streamed,
-# 3.2 s per step, 8.5 GB of GPU memory, images very close to those of BF16.
+# Expected: 3.1 s per step, 25 s per image, 11426 MiB of GPU memory.
+# With less than about 6000 MiB of available host memory use the Q8_0 file: nothing is streamed,
+# 3.2 s per step, 8194 MiB of GPU memory, images very close to those of BF16.
 # See Rust/claw-image/docs/TRADE_STUDY.md.
 
 # ─── GPU ──────────────────────────────────────────────────────────────────────
 device: 0                   # CUDA's own numbering; `claw-image devices` lists it
+# temperature_limit: 84     # degrees Celsius; pause between steps above it
 
 # ─── Model files ──────────────────────────────────────────────────────────────
 model:

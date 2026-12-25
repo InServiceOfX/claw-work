@@ -1,0 +1,777 @@
+% Qwen-Image 2.1 in CUDA C++: the mathematics and its map to the kernels.
+% Build: pdflatex QwenImageCUDA.tex (twice)
+
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{hyperref}
+\urlstyle{tt}
+\hypersetup{colorlinks=true, citecolor={blue!60!black}, linkcolor={blue!60!black},
+            urlcolor={blue!60!black}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Att}{\operatorname{Att}}
+\newcommand{\LN}{\operatorname{LN}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\silu}{\operatorname{silu}}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\round}{\varrho}
+\newcommand{\inner}[2]{\langle #1,\, #2 \rangle}
+\newcommand{\code}[1]{\path{#1}}
+
+\title[Qwen-Image 2.1 in CUDA C++]{Qwen-Image 2.1 in CUDA C++:\\ the mathematics and its map to the kernels}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We describe the text-to-image model Qwen-Image~2.1 as a composition of explicit maps
+between spaces of real matrices, and the CUDA C++ kernels that evaluate these maps in
+the crates \code{claw-cuda} and \code{qwen-image}. Four facts about the maps determine
+the implementation: the prompt tokens do not depend on the image tokens, so that they
+are evaluated once; the partial sums of a softmax form a commutative monoid, so that
+the score matrix of the attention need not be stored; a convolution is a matrix product
+over neighborhoods, so that it can be cut into strips without changing the result; and
+two buffers suffice to stream weights from host memory without loss of time whenever
+the transfers take less time than the arithmetic. Each is stated and proved. Statements
+over $\R$ are kept apart from statements about floating-point numbers.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+%------------------------------------------------------------------------------
+\section{Conventions}
+\label{sec:conventions}
+
+\subsection*{Arrays}
+A finite sequence of vectors (tokens, pixels) is a matrix whose \emph{rows} are the
+vectors. Arrays are stored row by row, the slowest index first. A linear map
+$W\colon\R^{a}\to\R^{b}$ is stored as a $b\times a$ matrix, and its action on the rows
+of $X\in\R^{n\times a}$ is
+\begin{equation}
+  Y = X W^{T}\in\R^{n\times b},\qquad Y_{ri}=\sum_{j}W_{ij}X_{rj}.
+  \label{eq:linear}
+\end{equation}
+The symbol $\odot$ is the entrywise product; a vector that multiplies a matrix
+entrywise is repeated over the rows. A map is \emph{rowwise} if row $r$ of its value
+depends only on row $r$ of its argument, by a rule that is the same for all rows.
+
+\subsection*{Two levels of description}
+At \emph{Level~2} all quantities are real numbers. At \emph{Level~1} they are elements
+of a finite set of floating-point numbers: FP32 has 24 significant bits and BF16 has 8,
+with the same range of exponents. Rounding to nearest, $\round$, satisfies
+\begin{equation}
+  \round(x)=x(1+\varepsilon),\qquad |\varepsilon|\le u,\qquad
+  u_{\mathrm{FP32}}=2^{-24},\quad u_{\mathrm{BF16}}=2^{-8},
+  \label{eq:rounding}
+\end{equation}
+for all $x$ in the range of normal numbers. Definitions, theorems and proofs below are
+at Level~2 unless they mention $\round$.
+
+The product of two BF16 numbers is exact in FP32, since $8+8\le 24$. The tensor cores
+of the GPU use this: they form products of BF16 matrices and accumulate them in FP32.
+In the implementation the factors of the large matrix products are BF16, and every
+sum, normalization and residual connection is FP32.
+
+%------------------------------------------------------------------------------
+\section{Sampling}
+\label{sec:sampling}
+
+An image of $16h\times16w$ pixels is represented by a \emph{latent array}
+$x\in\R^{hw\times 64}$, one row per cell of $16\times16$ pixels.
+
+\begin{definition}
+Let $x_{0}$ be distributed as the latent arrays of the training images for a given
+prompt, and let $\epsilon$ be an independent array of independent standard normal
+variables. For $\sigma\in[0,1]$ let
+\[
+  x_{\sigma}=(1-\sigma)x_{0}+\sigma\epsilon,\qquad
+  v(x,\sigma)=\E\left[\epsilon-x_{0}\mid x_{\sigma}=x\right].
+\]
+\end{definition}
+
+The transformer of Section~\ref{sec:transformer} is trained to approximate $v$.
+
+\begin{proposition}
+\label{prop:flow}
+The laws $p_{\sigma}$ of $x_{\sigma}$ satisfy
+$\partial_{\sigma}p_{\sigma}+\operatorname{div}(p_{\sigma}v(\cdot,\sigma))=0$ in the
+sense of distributions. If $v$ is such that this equation has a unique solution with
+given initial value and the flow of $v$ exists, then the solution at $\sigma=0$ of
+\begin{equation}
+  \frac{dx}{d\sigma}=v(x,\sigma),\qquad x(1)=\epsilon,
+  \label{eq:ode}
+\end{equation}
+is distributed as $x_{0}$.
+\end{proposition}
+
+\begin{proof}
+Let $\varphi$ be a smooth function with compact support. Then
+\[
+  \frac{d}{d\sigma}\E\,\varphi(x_{\sigma})
+  =\E\inner{\nabla\varphi(x_{\sigma})}{\epsilon-x_{0}}
+  =\E\inner{\nabla\varphi(x_{\sigma})}{v(x_{\sigma},\sigma)}
+  =\int\inner{\nabla\varphi}{v(\cdot,\sigma)}\,dp_{\sigma},
+\]
+where the second equality is conditioning on $x_{\sigma}$. This is the weak form of the
+equation. The laws of the solution of \eqref{eq:ode} satisfy the same equation and agree
+with $p_{\sigma}$ at $\sigma=1$, hence for all $\sigma$ by uniqueness.
+\end{proof}
+
+\begin{construction}[Levels]
+\label{con:levels}
+For $n$ steps let $s_{i}$, $0\le i<n$, be equally spaced from $1$ to $1/n$, and let
+\begin{equation}
+  \sigma_{i}=\frac{e^{\mu}}{e^{\mu}+s_{i}^{-1}-1},\qquad \sigma_{n}=0,\qquad
+  \mu=0.5+0.4\,\frac{hw-256}{8192-256}.
+  \label{eq:levels}
+\end{equation}
+Since $\sigma/(1-\sigma)=e^{\mu}s/(1-s)$, this is the translation
+$\logit\sigma=\logit s+\mu$: larger images spend more steps at high noise. For the model
+without a few-step adapter an affine map that fixes $1$ then moves $\sigma_{n-1}$ to
+$0.02$.
+\end{construction}
+
+The Euler method for \eqref{eq:ode} is
+\begin{equation}
+  x\leftarrow x+(\sigma_{i+1}-\sigma_{i})\,\hat v_{i},\qquad
+  \hat v_{i}=v_{-}+\gamma\,(v_{+}-v_{-}),
+  \label{eq:euler}
+\end{equation}
+where $v_{+}$ is the velocity for the prompt, $v_{-}$ the velocity for a second,
+\emph{negative} prompt, and $\gamma$ the \emph{guidance}. For $\gamma=1$ the second
+evaluation is not needed. The few-step adapters (Section~\ref{sec:linear}) were trained
+for $\gamma=1$ and 8 or 4 steps.
+
+\begin{remark}[Initial noise]
+The noise comes from the counter-based generator Philox4x32-10 \cite{philox}: for a key
+$\kappa$ (the seed) it is a bijection $F_{\kappa}$ of $(\Z/2^{32})^{4}$, and the bits of
+block $b$ are $F_{\kappa}(b)$. Entries can therefore be computed in any order and on any
+number of threads with the same result. Pairs of uniform variables become pairs of
+normal variables by the Box--Muller map. The stream differs from that of PyTorch, so a
+seed gives a different image there.
+\end{remark}
+
+%------------------------------------------------------------------------------
+\section{The transformer}
+\label{sec:transformer}
+
+\subsection{Tokens and width}
+Let $D=4096=Hd$ with $H=32$ heads of width $d=128$. The network acts on matrices with
+$D$ columns whose rows are indexed by the disjoint union $T\sqcup I$ of the $n_{T}$
+prompt tokens and the $n_{I}=hw$ image tokens. The rows for $I$ are the rows of $x$
+under a linear map $\R^{64}\to\R^{D}$. The rows for $T$ come from the text encoder
+(Section~\ref{sec:encoder}), after a normalization and a two-layer network. The network
+has $B=32$ blocks.
+
+\subsection{Modulation}
+A time $t$ is mapped to
+$e(t)=(\cos 1000\,t f_{k},\ \sin 1000\,t f_{k})_{k<128}$, $f_{k}=10^{-4k/128}$, and a
+network with two linear maps, followed by one linear map, gives four vectors
+$s_{1},g_{1},s_{2},g_{2}\in\R^{D}$. They are the same for all blocks. Rows in $I$ use
+$t=\sigma$ and rows in $T$ use $t=0$.
+
+\subsection{Rotary positions}
+The space $\R^{d}$ of a head is an orthogonal sum of $d/2=64$ planes, divided among
+three axes. A position $p\in\Z^{3}$ acts by $R(p)$, which rotates plane $k$ of axis $a$
+by the angle $p_{a}\theta^{-k/m_{a}}$, where $m_{a}$ is the number of planes of the axis
+and $\theta=10^{4}$. Prompt token $j$ has position $(j,j,j)$; the image token in row $r$
+and column $c$ has position $(n_{T},\,r-\lceil h/2\rceil,\,c-\lceil w/2\rceil)$.
+
+\begin{lemma}
+\label{lem:rotary}
+$R$ is a homomorphism from $\Z^{3}$ to the orthogonal group, and
+$\inner{R(p)q}{R(p')k}=\inner{q}{R(p'-p)k}$.
+\end{lemma}
+\begin{proof}
+Rotations of a plane commute and their angles add, which gives the first claim. Then
+$R(p)^{T}R(p')=R(-p)R(p')=R(p'-p)$.
+\end{proof}
+
+The scores of the attention therefore depend on positions only through differences,
+although each factor is rotated separately, which costs $O(nd)$ and not $O(n^{2}d)$.
+
+\subsection{A block}
+Let $\LN$ map each row to mean $0$ and variance $1$, and let $\RMS_{\gamma}$ divide a
+vector by its root mean square and multiply it entrywise by $\gamma$. (Both contain an
+$\epsilon=10^{-6}$ in the denominator.) A block maps $X$ to $X''$, where
+\begin{align}
+  Y&=\LN(X)\odot(1+s_{1}), &
+  X'&=X+\tanh(g_{1})\odot\bigl(\Att(Q,K,V)\,W_{O}^{T}\bigr), \label{eq:block1}\\
+  Z&=\LN(X')\odot(1+s_{2}), &
+  X''&=X'+\tanh(g_{2})\odot\bigl(\silu(ZW_{G}^{T})\odot ZW_{P}^{T}\bigr)W_{R}^{T},
+  \label{eq:block2}
+\end{align}
+with $\silu(z)=z/(1+e^{-z})$ and maps $W_{G},W_{P}\colon\R^{D}\to\R^{3D}$,
+$W_{R}\colon\R^{3D}\to\R^{D}$. For each head, $V$ is the corresponding part of
+$YW_{V}^{T}$, and row $r$ of $Q$ and $K$ is $R(p_{r})\RMS_{\gamma}$ of the parts of row
+$r$ of $YW_{Q}^{T}$ and $YW_{K}^{T}$.
+
+\begin{definition}[Attention with a visibility relation]
+Let $\mathcal V\subset(T\sqcup I)^{2}$; we say that $q$ \emph{sees} $k$ if
+$(q,k)\in\mathcal V$. For one head,
+\begin{equation}
+  \Att(Q,K,V)_{q}=\sum_{k:\,(q,k)\in\mathcal V}P_{qk}V_{k},\qquad
+  P_{qk}=\frac{e^{S_{qk}}}{\sum_{k':\,(q,k')\in\mathcal V}e^{S_{qk'}}},\qquad
+  S_{qk}=\frac{\inner{Q_{q}}{K_{k}}}{\sqrt d}.
+  \label{eq:attention}
+\end{equation}
+\end{definition}
+
+In this model a prompt token sees itself and the prompt tokens before it, and an image
+token sees all prompt tokens and all image tokens.
+
+\subsection{The prompt is evaluated once}
+
+\begin{theorem}
+\label{thm:prefix}
+Let $A\subset T\sqcup I$ be closed under visibility: if $q\in A$ and $q$ sees $k$, then
+$k\in A$. Then after every block the rows indexed by $A$ depend only on the rows of the
+input and the modulation indexed by $A$.
+\end{theorem}
+\begin{proof}
+By induction over the blocks. In \eqref{eq:block1} and \eqref{eq:block2} every map except
+$\Att$ is rowwise. By \eqref{eq:attention}, row $q$ of $\Att(Q,K,V)$ depends on row $q$ of
+$Q$ and on the rows $k$ of $K$ and $V$ that $q$ sees. For $q\in A$ these are in $A$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:prefix}
+The rows of $K$ and $V$ for the prompt tokens, in every block, depend neither on the
+latent array nor on $\sigma$. They can be computed once per prompt, and the velocity at
+any $(x,\sigma)$ is obtained from them by evaluating the $n_{I}$ image rows alone.
+\end{corollary}
+\begin{proof}
+$A=T$ is closed, and its modulation is taken at $t=0$.
+\end{proof}
+
+The stored \emph{prefix} takes $2BD$ BF16 numbers, that is $512$~KiB, per prompt token.
+The test \code{transformer.rs} compares this evaluation with a literal one on
+$T\sqcup I$ under the relation $\mathcal V$.
+
+%------------------------------------------------------------------------------
+\section{Attention without a stored score matrix}
+\label{sec:attention}
+
+For an image of $1024\times1024$ pixels there are $n_{I}=4096$ queries, slightly more
+keys, and $32$ heads: about $5.5\cdot10^{8}$ scores per block, or $2.2$~GB in FP32. The
+fused kernel computes them in tiles that stay in the memory of a thread block, as in
+FlashAttention~\cite{flash,flash2}.
+
+\subsection{Partial softmax}
+
+Fix a query and a head. For a finite set $J$ of keys let
+\[
+  \Phi(J)=\sum_{k\in J}e^{S_{k}}\,(1,V_{k})\ \in\ \R\times\R^{d}.
+\]
+If $\Phi(J)=(\Lambda,\Omega)$ for the set $J$ of all visible keys, the attention is
+$\Omega/\Lambda$. The numbers $e^{S_{k}}$ can leave the range of floating-point numbers,
+so one keeps the scale separately.
+
+\begin{definition}
+A \emph{state} is a triple $(m,\ell,o)\in(\R\times\R_{>0}\times\R^{d})
+\cup\{(-\infty,0,0)\}$. The product of two states is
+\begin{equation}
+  (m,\ell,o)\cdot(m',\ell',o')
+  =\bigl(M,\ e^{m-M}\ell+e^{m'-M}\ell',\ e^{m-M}o+e^{m'-M}o'\bigr),
+  \qquad M=\max(m,m').
+  \label{eq:merge}
+\end{equation}
+\end{definition}
+
+\begin{proposition}
+\label{prop:monoid}
+States form a commutative monoid with identity $(-\infty,0,0)$, and
+$\pi(m,\ell,o)=e^{m}(\ell,o)$ is a homomorphism to $(\R\times\R^{d},+)$. If $J$ is the
+disjoint union of $J_{1},\dots,J_{r}$ and
+$z_{j}=(\max_{J_{j}}S,\ \sum_{J_{j}}e^{S_{k}-\max S},\ \sum_{J_{j}}e^{S_{k}-\max S}V_{k})$,
+then $z_{1}\cdots z_{r}=(m,\ell,o)$ with $m=\max_{J}S$ and
+\[
+  o/\ell=\sum_{k\in J}\frac{e^{S_{k}}}{\sum_{J}e^{S_{k'}}}V_{k}.
+\]
+\end{proposition}
+\begin{proof}
+Multiplying \eqref{eq:merge} by $e^{M}$ gives $\pi(zz')=\pi(z)+\pi(z')$. The first
+component of a product is the maximum. The map $(m,\ell,o)\mapsto(m,\pi(m,\ell,o))$ is
+injective, and it carries the product to $(\max,+)$, which is associative and
+commutative; hence so is the product. For the last claim, $\pi(z_{j})=\Phi(J_{j})$, so
+$e^{m}(\ell,o)=\Phi(J)$, and the factor $e^{m}$ cancels in $o/\ell$.
+\end{proof}
+
+\subsection{Rounded weights}
+
+The tensor cores take the weights in BF16. The kernel processes the tiles
+$J_{1},J_{2},\dots$ in order. With the running maximum $m_{j}$ after tile $j$ it computes
+$p_{k}=e^{S_{k}-m_{j}}$ for $k\in J_{j}$, rounds, and updates
+\begin{equation}
+  \ell\leftarrow a\ell+\sum_{k\in J_{j}}\round(p_{k}),\qquad
+  o\leftarrow a\,o+\sum_{k\in J_{j}}\round(p_{k})V_{k},\qquad a=e^{m_{j-1}-m_{j}}.
+  \label{eq:rounded}
+\end{equation}
+The sum $\ell$ is formed from the rounded weights and not from the $p_{k}$.
+
+\begin{proposition}
+\label{prop:rounded}
+Let $O=\sum_{k}P_{k}V_{k}$ be the attention of the query, and let $\hat O=o/\ell$ be the
+result of \eqref{eq:rounded}, where only the weights are rounded and none of them
+underflows. Then $\hat O=\sum_{k}w_{k}V_{k}$ with $w_{k}\ge0$, $\sum_{k}w_{k}=1$, and for
+every component $c$
+\begin{equation}
+  |\hat O_{c}-O_{c}|\ \le\ \frac{u}{1-u}\sum_{k}P_{k}\,|V_{kc}-O_{c}|,\qquad u=2^{-8}.
+  \label{eq:bound}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write $\round(p_{k})=p_{k}(1+\varepsilon_{k})$ with $|\varepsilon_{k}|\le u$. Later tiles
+multiply $\ell$ and $o$ by the same factors, and $p_{k}$ times these factors is
+$e^{S_{k}-m}$ with the final maximum $m$. Therefore
+\[
+  w_{k}=\frac{P_{k}(1+\varepsilon_{k})}{\sum_{k'}P_{k'}(1+\varepsilon_{k'})},
+\]
+which gives the first claims. Since $\sum_{k}P_{k}(V_{k}-O)=0$,
+\[
+  \hat O-O=\sum_{k}w_{k}(V_{k}-O)
+  =\frac{\sum_{k}P_{k}\varepsilon_{k}(V_{k}-O)}{1+\sum_{k}P_{k}\varepsilon_{k}},
+\]
+and the denominator is at least $1-u$.
+\end{proof}
+
+\begin{remark}
+If one normalizes first and rounds the normalized weights, as the materialized version
+does, the bound is $u\sum_{k}P_{k}|V_{kc}|$. It does not vanish for constant $V$, whereas
+\eqref{eq:bound} does. The test of the fused kernel checks \eqref{eq:bound} entry by
+entry, with an allowance for the FP32 arithmetic.
+\end{remark}
+
+\subsection{The kernel}
+\label{sec:fused}
+
+A \emph{thread block} is a set of threads with a common fast memory, called shared
+memory. It consists of \emph{warps} of 32 threads (\emph{lanes}) that execute the same
+instruction. In \code{FusedAttention.cu} a thread block has four warps and computes one
+head for $64$ consecutive queries.
+
+\begin{algorithm}
+\label{alg:fused}
+For each head and each tile of 64 queries, in parallel:
+\begin{enumerate}[label=(\arabic*)]
+\item Each warp loads 16 rows of $Q$ into registers. Set $m=-\infty$, $\ell=0$, $o=0$.
+\item For each tile of 64 keys that some query of the tile sees:
+  \begin{enumerate}[label=(\alph*)]
+  \item all threads copy the 64 rows of $K$ and $V$ to shared memory;
+  \item each warp computes its $16\times64$ scores $S=QK^{T}/\sqrt d$ on the tensor cores
+    and replaces the scores of invisible keys by $-\infty$;
+  \item it updates $m$, computes $a$ and the rounded weights $\round(p)$, and applies
+    \eqref{eq:rounded}, with the product $\round(p)V$ on the tensor cores.
+  \end{enumerate}
+\item Write $o/\ell$.
+\end{enumerate}
+\end{algorithm}
+
+The scores exist only in registers. The kernel needs no memory besides its inputs and
+its output.
+
+\subsection{The matrix instruction}
+The instruction \code{mma.m16n8k16} computes $C\leftarrow C+AB$ for
+$A\in\R^{16\times16}$, $B\in\R^{16\times8}$, $C\in\R^{16\times8}$, distributed over the 32
+lanes of a warp. Write a lane as $4g+t$ with $0\le g<8$ and $0\le t<4$. It holds
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+factor & entries (row, column) & registers\\
+\midrule
+$A$ & $(g,2t+\cdot),\ (g+8,2t+\cdot),\ (g,2t+8+\cdot),\ (g+8,2t+8+\cdot)$ & 4 pairs of BF16\\
+$B$ & $(2t+\cdot,g),\ (2t+8+\cdot,g)$ & 2 pairs of BF16\\
+$C$ & $(g,2t),\ (g,2t+1),\ (g+8,2t),\ (g+8,2t+1)$ & 4 FP32\\
+\bottomrule
+\end{tabular}
+\end{center}
+where $\cdot$ stands for the two values $0,1$ \cite{ptx}. The two numbers of a pair are
+neighbors in the \emph{inner} index of the product.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.23]
+  \draw (0,0) rectangle (16,16);
+  \foreach \x in {2,4,...,14} \draw[gray!50] (\x,0) -- (\x,16);
+  \foreach \y in {1,...,15} \draw[gray!50] (0,\y) -- (16,\y);
+  \foreach \p in {(2,13),(2,5),(10,13),(10,5)} \fill[blue!50] \p rectangle ++(2,1);
+  \node at (8,-1.2) {$A$: queries $\times$ inner};
+  \begin{scope}[shift={(24,0)}]
+    \draw (0,0) rectangle (8,16);
+    \foreach \x in {1,...,7} \draw[gray!50] (\x,0) -- (\x,16);
+    \foreach \y in {2,4,...,14} \draw[gray!50] (0,\y) -- (8,\y);
+    \foreach \p in {(2,12),(2,4)} \fill[blue!50] \p rectangle ++(1,2);
+    \node at (4,-1.2) {$B$: inner $\times$ columns};
+  \end{scope}
+  \begin{scope}[shift={(42,0)}]
+    \draw (0,0) rectangle (8,16);
+    \foreach \x in {1,...,7} \draw[gray!50] (\x,0) -- (\x,16);
+    \foreach \y in {1,...,15} \draw[gray!50] (0,\y) -- (8,\y);
+    \foreach \p in {(2,13),(3,13),(2,5),(3,5)} \fill[blue!50] \p rectangle ++(1,1);
+    \node at (4,-1.2) {$C$: queries $\times$ columns};
+  \end{scope}
+\end{tikzpicture}
+\caption{Entries held by lane $9$ ($g=2$, $t=1$) of a warp.}
+\label{fig:fragments}
+\end{figure}
+
+\begin{itemize}
+\item \emph{Scores.} In $S=QK^{T}$ the inner index is the component $c<128$ of the head.
+  Neighbors in $c$ are neighbors in memory for both $Q$ and $K$.
+\item \emph{Values.} In $\round(p)V$ the inner index is the key. The $C$ fragments of $S$
+  for the columns $16j,\dots,16j+7$ and $16j+8,\dots,16j+15$, exponentiated and rounded in
+  pairs, are exactly the $A$ fragment of $\round(p)$ for the inner indices
+  $16j,\dots,16j+15$, as the table shows. No data moves between lanes. For $V$, pairs of
+  consecutive \emph{rows} are interleaved when the tile is loaded.
+\item \emph{Sums over keys.} The four lanes with the same $g$ hold the two rows $g$ and
+  $g+8$. A maximum or sum over a row takes two exchanges between lanes.
+\end{itemize}
+
+\begin{lemma}[Bank conflicts]
+\label{lem:banks}
+Shared memory consists of 32 banks; the 32-bit word at address $a$ is in bank $a\bmod32$,
+and a warp reads 32 words at once if they are in different banks. If the rows of the $K$
+tile are $68$ words apart and those of the $V$ tile $136$ words apart, every read of a $B$
+fragment by a warp has this property.
+\end{lemma}
+\begin{proof}
+Up to a constant, lane $4g+t$ reads the word $68g+t\equiv4g+t$ of $K$ and the word
+$136t+g\equiv8t+g\pmod{32}$ of $V$. Both are bijections from
+$\{0,\dots,7\}\times\{0,\dots,3\}$ to $\Z/32$.
+\end{proof}
+
+Without the padding of $4$ and $8$ words the strides are $64$ and $128$, both divisible
+by $32$, and $8$ or $4$ lanes compete for each bank.
+
+%------------------------------------------------------------------------------
+\section{Linear maps and storage formats}
+\label{sec:linear}
+
+Seven linear maps per block hold $2.2\cdot10^{8}$ numbers, and $32$ blocks hold $14$~GB in
+BF16. The products \eqref{eq:linear} are computed by cuBLAS with BF16 factors and FP32
+output (\code{Products.cu}). A quantized matrix is expanded to BF16 just before its
+product; only one expanded matrix exists at a time.
+
+\subsection{Quantization}
+A storage format maps a block of consecutive numbers to a few small integers and scales.
+The formats are those of ggml \cite{ggml}.
+
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+format & numbers per block & bits per number & value of entry $e$\\
+\midrule
+BF16 & 1 & 16 & $\round(x_{e})$\\
+Q8\_0 & 32 & 8.5 & $\delta q_{e}$, $|q_{e}|\le127$\\
+Q6\_K & 256 & 6.5625 & $\delta\alpha_{s}q_{e}$, $-32\le q_{e}<32$\\
+Q5\_K & 256 & 5.5 & $\delta\alpha_{s}q_{e}-\delta'\beta_{s}$, $0\le q_{e}<32$\\
+Q4\_K & 256 & 4.5 & $\delta\alpha_{s}q_{e}-\delta'\beta_{s}$, $0\le q_{e}<16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\delta,\delta'$ are FP16 numbers of the block, and $\alpha_{s},\beta_{s}$ are small
+integers of the sub-block $s$ of $16$ (Q6\_K) or $32$ numbers. For Q8\_0,
+$\delta=\max_{e}|x_{e}|/127$ and the error of an entry is at most $\delta/2$, up to the
+rounding of $\delta$.
+
+\begin{lemma}
+\label{lem:spectral}
+Let $\hat W=W+E$. For every $X$, $\|X\hat W^{T}-XW^{T}\|_{F}\le\|E\|_{F}\|X\|_{F}$. If the
+entries of $E$ are independent with mean $0$ and variance $\tau^{2}$ and are independent
+of $X$, then $\E\|XE^{T}\|_{F}^{2}=b\,\tau^{2}\|X\|_{F}^{2}$, where $b$ is the dimension of
+the target.
+\end{lemma}
+\begin{proof}
+The first claim follows from $\|E\|_{\mathrm{op}}\le\|E\|_{F}$. For the second,
+$\E(XE^{T})_{ri}^{2}=\sum_{j}X_{rj}^{2}\tau^{2}$; sum over $r$ and $i$.
+\end{proof}
+
+The relative error $\|E\|_{F}/\|W\|_{F}$ is therefore the natural measure of a format. It
+is tabulated in Section~\ref{sec:measurements}.
+
+\subsection{Adapters}
+A few-step adapter replaces $W$ by $W+\kappa UL$ with $L\colon\R^{a}\to\R^{64}$ and
+$U\colon\R^{64}\to\R^{b}$. The program evaluates $XW^{T}+\kappa(XL^{T})U^{T}$ and does not
+form the sum: $W+\kappa UL$ would have to be quantized again. The additional work is the
+fraction $64(a+b)/(ab)$ of the product, at most $1/32$.
+
+\subsection{Strips of rows}
+\begin{lemma}
+\label{lem:rowwise}
+If $F$ is rowwise and $X$ is the concatenation of $X_{1},\dots,X_{r}$, then $F(X)$ is the
+concatenation of $F(X_{1}),\dots,F(X_{r})$.
+\end{lemma}
+This is the definition of rowwise. The second half \eqref{eq:block2} of a block is
+rowwise, so the arrays of width $3D$ are formed only for \code{mlp_strip} rows at a time.
+
+%------------------------------------------------------------------------------
+\section{The decoder}
+\label{sec:decoder}
+
+The decoder maps the latent array to an array of $16h\times16w$ pixels with four channels:
+red, green, blue and opacity. It is a composition of convolutions, pixelwise
+normalizations $x(p)\mapsto\gamma\odot x(p)/\RMS(x(p))$, pixelwise $\silu$, one attention
+over all pixels of the lowest resolution, and four enlargements by $2$. It is evaluated in
+FP32.
+
+\begin{definition}
+Let $x$ be an array of $h'\times w'$ pixels with $C$ channels, extended by zero, and let
+$k$ be odd. The \emph{neighborhood} of pixel $p$ is the vector
+$N(p)=(x(p+\delta))_{\delta\in\{-(k-1)/2,\dots,(k-1)/2\}^{2}}\in\R^{k^{2}C}$. The
+convolution with weight $W\colon\R^{k^{2}C}\to\R^{C'}$ and bias $b\in\R^{C'}$ is
+$y(p)=WN(p)+b$.
+\end{definition}
+
+\begin{proposition}
+\label{prop:strips}
+Let $\mathcal N$ be the matrix with rows $N(p)$, and let the pixels be divided into
+consecutive strips $s_{1},\dots,s_{r}$. Then $y$ on $s_{i}$ is
+$\mathcal N|_{s_{i}}W^{T}+b$, and the memory needed besides $x$ and $y$ is that of one
+$\mathcal N|_{s_{i}}$, that is $|s_{i}|k^{2}C$ numbers.
+\end{proposition}
+\begin{proof}
+$X\mapsto XW^{T}+b$ is rowwise; apply Lemma~\ref{lem:rowwise}. Row $p$ of $\mathcal N$ is
+read from the whole array $x$, which stays in memory.
+\end{proof}
+
+This differs from the usual \emph{tiled} decoding, in which the entire decoder is applied
+to overlapping pieces of the latent array and the images are blended. The result of tiling
+depends on the tiles, because the attention and the neighborhoods at the borders change.
+The strips of Proposition~\ref{prop:strips} change nothing, and the test
+\code{convolution_does_not_depend_on_the_strips} checks this.
+
+Enlargement by $2$ precedes a convolution. The enlarged array is not stored: the kernel
+\code{gather_neighborhoods} reads $x(\lfloor p/2\rfloor)$ directly. Each enlargement also has
+a shortcut that copies channels of its input to the four new pixels: with $F\in\{1,2\}$
+frames made from one and $\rho=4FC'/C$ repetitions,
+\[
+  y(2p+(r,s))_{c}\ \text{receives}\ x(p)_{\lfloor(4Fc+4(F-1)+2r+s)/\rho\rfloor},
+  \qquad r,s\in\{0,1\},
+\]
+which the kernel \code{duplicate_upsample_add} adds in place.
+
+%------------------------------------------------------------------------------
+\section{The text encoder}
+\label{sec:encoder}
+
+The prompt is inserted in a fixed template and encoded by the language layers of
+Qwen3-VL-8B: 36 layers of width 4096, each
+\[
+  X'=X+\Att\bigl(\RMS_{\gamma_{1}}(X)\bigr)W_{O}^{T},\qquad
+  X''=X'+\bigl(\silu(ZW_{G}^{T})\odot ZW_{P}^{T}\bigr)W_{R}^{T},\quad
+  Z=\RMS_{\gamma_{2}}(X'),
+\]
+where a token sees itself and the tokens before it. There are 32 heads of queries and 8 of
+keys and values; key head $\lfloor j/4\rfloor$ serves query head $j$. The kernels are the
+same as in the transformer. The output is taken after the last layer, before the final
+normalization, and the rows of the template's system message are dropped.
+
+The weights take 16~GB. The layers are applied one after the other to \emph{all} prompts
+of a batch, so one layer at a time is read from disk and the unquantized weights can be
+used on any GPU. By the causal relation the rows of a prompt do not depend on what follows
+them.
+
+%------------------------------------------------------------------------------
+\section{Weights that do not fit}
+\label{sec:streaming}
+
+If the GPU cannot hold all $B$ blocks, $S$ of them stay in page-locked host memory. They
+are copied alternately to two buffers of the GPU while other blocks are evaluated.
+
+\begin{proposition}
+\label{prop:streaming}
+Let every block take the time $c$ to evaluate and $\tau$ to transfer, let transfers run one
+at a time and concurrently with the evaluation, and let the streamed blocks be equally
+spaced, $G=B/S\in\Z$ blocks apart, over repeated passes. If $S\tau\le Bc$, the evaluation
+never waits for a transfer, provided the first two transfers are complete at the start. If
+$S\tau>Bc$, the time per pass is at least $S\tau$.
+\end{proposition}
+\begin{proof}
+Number the uses of streamed blocks $j=0,1,\dots$. Without waiting, use $j$ begins at
+$U_{j}=jGc$ (up to a common constant) and its buffer is free at $U_{j}+c$. Transfer $j+2$
+uses the buffer of use $j$, so it begins at $\max(F_{j+1},U_{j}+c)$, where $F_{j}$ is the
+time at which transfer $j$ ends. Assume $F_{i}\le U_{i}$ for $i\le j+1$. As
+$\tau\le Gc$ and $1+G\le2G$,
+\[
+  F_{j+2}=\max(F_{j+1},U_{j}+c)+\tau\le\max\bigl(U_{j+1}+Gc,\ U_{j}+(1+G)c\bigr)\le U_{j+2}.
+\]
+By induction no use waits. The second claim holds because each pass requires $S$ transfers.
+\end{proof}
+
+Hence streaming is free as long as the total transfer time is below the total arithmetic
+time, and the limit is then the amount of host memory. The indices of the streamed blocks
+are chosen by \code{streamed_blocks}, and the order of transfers and evaluations is
+enforced by events between the two command queues of the GPU (\code{BlockStore}).
+
+The placement is decided before anything is allocated. If $b$ is the size of a block, $w$
+that of the working arrays and $\rho$ a reserve, the program takes the smallest $S$ with
+$(B-S)b+2b\,[S>0]+w+\rho\le$ the GPU budget, and refuses the job if $Sb$ exceeds the host
+budget (\code{MemoryPlan}).
+
+%------------------------------------------------------------------------------
+\section{Map from formulas to code}
+\label{sec:map}
+
+Kernels are in \code{Rust/claw-cuda/native/Source}, their sequential references in
+\code{Rust/claw-cuda/src/reference.rs}, and their tests in
+\code{Rust/claw-cuda/tests/kernels.rs}. The model is in
+\code{Rust/claw-image/crates/qwen-image/src}.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.33\textwidth}>{\raggedright}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}}
+\toprule
+formula & kernel or routine & file\\
+\midrule
+$XW^{T}$, \eqref{eq:linear} & \code{claw_linear} (cuBLAS) & \code{LinearAlgebra/Products.cu}\\
+block formats, Section~\ref{sec:linear} & \code{claw_dequantize} & \code{Quantization/Dequantize.cu}\\
+$\LN(X)\odot(1+s)$, $\RMS_{\gamma}$ & \code{claw_layer_normalize}, \code{claw_rms_normalize} & \code{Normalization/Normalize.cu}\\
+$R(p)$, Lemma~\ref{lem:rotary} & \code{claw_rotate} & \code{Rotary/Rotary.cu}\\
+$\Att$, Algorithm~\ref{alg:fused} & \code{claw_attention_fused} & \code{Attention/FusedAttention.cu}\\
+$\Att$ with stored scores & \code{claw_attention_materialized} & \code{Attention/MaterializedAttention.cu}\\
+$\silu$, $\tanh$, gated product, $X+g\odot Y$ & \code{claw_apply}, \code{claw_gated_silu}, \code{claw_scaled_add} & \code{Activation/Elementwise.cu}\\
+$\mathcal NW^{T}+b$, Proposition~\ref{prop:strips} & \code{claw_convolve}, \code{claw_duplicate_upsample_add} & \code{Convolution/Convolution.cu}\\
+$F_{\kappa}$, Box--Muller & \code{claw_philox_normal} & \code{RandomNumbers/Philox.cu}\\
+Euler step \eqref{eq:euler} & \code{claw_euler_step} & \code{Sampling/Euler.cu}\\
+\midrule
+levels \eqref{eq:levels} & \code{noise_levels} & \code{schedule.rs}\\
+positions and angles & \code{RotaryTable} & \code{rotary.rs}\\
+block \eqref{eq:block1}, \eqref{eq:block2} & \code{Evaluation} & \code{transformer.rs}\\
+prefix, Corollary~\ref{cor:prefix} & \code{Transformer::prefix} & \code{transformer.rs}\\
+encoder, Section~\ref{sec:encoder} & \code{TextEncoder} & \code{text_encoder.rs}\\
+decoder, Section~\ref{sec:decoder} & \code{Decoder} & \code{decoder.rs}\\
+$(B-S)b+\dots$, Section~\ref{sec:streaming} & \code{MemoryPlan} & \code{plan.rs}\\
+two buffers, Proposition~\ref{prop:streaming} & \code{BlockStore} & \code{claw-cuda/src/weights.rs}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each kernel is compared with its sequential reference by the following tests.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+kernel & test in \code{kernels.rs}\\
+\midrule
+\code{claw_linear} & \code{linear_maps_with_both_factor_types}\\
+\code{claw_dequantize} & \code{dequantization_is_bitwise_equal_to_the_reference}\\
+\code{claw_layer_normalize}, \code{claw_rms_normalize} & \code{normalizations_for_narrow_and_wide_rows}\\
+\code{claw_rotate} & \code{rotations_in_both_layouts}\\
+\code{claw_attention_fused} & \code{fused_attention_is_a_convex_combination}\dots\\
+\code{claw_attention_materialized} & \code{materialized_attention_in_both_precisions}\dots\\
+pointwise functions and sums & \code{pointwise_maps_and_sums}\\
+\code{claw_convolve} & \code{convolution_does_not_depend_on_the_strips}\\
+\code{claw_duplicate_upsample_add} & \code{duplicating_shortcut_matches_the_literal_construction}\\
+\code{claw_philox_normal} & \code{philox_reproduces_the_published_vectors}\\
+\code{claw_euler_step} & \code{euler_step_with_and_without_guidance}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%------------------------------------------------------------------------------
+\section{Measurements}
+\label{sec:measurements}
+
+Measured in December 2026 on a GeForce RTX 3060 (12~GB) and a GeForce RTX 3070 Laptop
+(8~GB), images of $1024\times1024$ pixels, 8 steps with the 8-step adapter.
+
+\subsection{Work per step}
+With $n_{I}=4096$ and $n_{I}+n_{T}\approx4120$, the numbers of floating-point operations
+in one block are
+\begin{align*}
+  \text{linear maps:}\quad & 2n_{I}(4D^{2}+3\cdot3D^{2})=1.79\cdot10^{12},\\
+  \text{adapter:}\quad & 2n_{I}\cdot64\,(4\cdot2D+3\cdot4D)=0.04\cdot10^{12},\\
+  \text{attention:}\quad & 4n_{I}(n_{I}+n_{T})D=0.28\cdot10^{12},
+\end{align*}
+together $6.7\cdot10^{13}$ for the 32 blocks. NVIDIA states a peak of
+$59.5\cdot10^{12}$ operations per second for BF16 products with FP32 accumulation on the
+GeForce RTX 3080, with 272 tensor cores at 1.71~GHz \cite{ampere}. That is 128 operations
+per core and cycle, and $25.5\cdot10^{12}$ per second for the 112 cores of the RTX 3060 at
+its nominal 1.78~GHz. The linear maps run at 24 to $26\cdot10^{12}$ and the fused attention
+at $21\cdot10^{12}$. A step takes $3.05$~s where the peak rate gives $2.6$~s. With this
+arithmetic only fewer tokens or fewer steps make an image much faster.
+
+\subsection{Attention}
+For one block, the fused kernel takes $13.9$~ms on the RTX 3060 and $11.1$~ms on the
+RTX 3070, the materialized version $42$~ms and $36$~ms. In the full model a step with Q8\_0
+weights falls from $4.0$ to $3.1$~s, and the working memory by $387$~MiB.
+
+\subsection{Storage formats}
+The relative error $\|E\|_{F}/\|W\|_{F}$ is taken over the matrices of the blocks 0, 10,
+21, 31, against the BF16 file. The latent error is the median, over eight images (four
+prompts, two seeds), of the relative distance between the final latent arrays obtained from
+the same noise.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+format & file & weight error & latent error & GPU (MiB) & step\\
+\midrule
+BF16 & 14.2 GB & --- & --- & 11426 & 3.06 s\\
+Q8\_0 & 7.7 GB & 0.0057 & 0.090 & 8194 & 3.15 s\\
+Q6\_K & 6.0 GB & 0.020 & 0.168 & 6582 & 3.18 s\\
+Q5\_K\_M & 5.2 GB & 0.037 & 0.195 & 5834 & 3.18 s\\
+Q4\_K\_M & 4.5 GB & 0.074 & 0.261 & 5130 & 3.18 s\\
+\midrule
+Q8\_0 on two GPUs & & 0 & 0.069 & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+The memory and time are those of the RTX 3060. The files Q5\_K\_M and Q4\_K\_M use mostly
+the formats Q5\_K and Q4\_K.
+With BF16 the program streams $S=9$ of the 32 blocks. Their transfer takes about $0.6$~s per
+step, less than the $3$~s of arithmetic, and as Proposition~\ref{prop:streaming} predicts,
+no time is lost: BF16 is faster than Q8\_0, which has to be expanded. On the RTX~3070 with
+8~GB, $S=18$ blocks are streamed and a step takes $3.1$ to $3.3$~s; with Q8\_0 and $S=6$ it
+takes $3.0$ to $3.2$~s.
+
+The latent errors are large compared with the errors of the weights, because the solution
+of \eqref{eq:ode} amplifies small perturbations. The last row shows by how much: there the
+weights are the same, and only the rounding differs. The error of Q8\_0 is close to this
+level.
+
+%------------------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{flash} T.~Dao, D.~Y.~Fu, S.~Ermon, A.~Rudra, C.~R\'e, \emph{FlashAttention: fast
+  and memory-efficient exact attention with IO-awareness}, arXiv:2205.14135 (2022).
+\bibitem{flash2} T.~Dao, \emph{FlashAttention-2: faster attention with better parallelism
+  and work partitioning}, arXiv:2307.08691 (2023).
+\bibitem{philox} J.~K.~Salmon, M.~A.~Moraes, R.~O.~Dror, D.~E.~Shaw, \emph{Parallel random
+  numbers: as easy as 1, 2, 3}, Proc.\ SC'11 (2011).
+\bibitem{ptx} NVIDIA, \emph{Parallel Thread Execution ISA}, section ``Matrix Fragments for
+  mma.m16n8k16 with floating point type''.
+\bibitem{ampere} NVIDIA, \emph{Ampere GA102 GPU architecture}, white paper, table of RTX 3080
+  specifications.
+\bibitem{ggml} The ggml authors, \emph{ggml-quants.c}, in llama.cpp, commit
+  \texttt{c060ca974}.
+\end{thebibliography}
+
+\end{document}

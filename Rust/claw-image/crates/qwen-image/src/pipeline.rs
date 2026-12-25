@@ -119,6 +119,8 @@ pub struct DenoiseOptions {
     pub mlp_strip: usize,
     pub attention: AttentionKernel,
     pub keep_cached: bool,
+    /// Pause between steps while the GPU is this hot, in degrees Celsius.
+    pub temperature_limit: Option<i32>,
 }
 
 /// Final latent array `[height, width, channels]` of one image.
@@ -135,6 +137,8 @@ pub enum Progress {
     Loading(usize, usize),
     /// (image, step, steps, seconds)
     Step(usize, usize, usize, f64),
+    /// Seconds spent waiting for the GPU to cool.
+    Cooled(f64),
 }
 
 impl DenoiseOptions {
@@ -189,6 +193,12 @@ impl DenoiseOptions {
     }
 }
 
+/// What happens within one image.
+enum Event {
+    Step(usize, usize, f64),
+    Cooled(f64),
+}
+
 /// The transformer with everything that depends on prompts and times.
 struct Denoiser {
     gpu: Context,
@@ -198,6 +208,7 @@ struct Denoiser {
     modulations: BTreeMap<u64, Modulation>,
     /// Prefixes of the prompts in use, at most two.
     prefixes: BTreeMap<usize, Prefix>,
+    temperature_limit: Option<i32>,
 }
 
 impl Denoiser {
@@ -217,11 +228,7 @@ impl Denoiser {
         Ok(())
     }
 
-    fn image(
-        &mut self,
-        request: &ImageRequest,
-        mut on_step: impl FnMut(usize, usize, f64),
-    ) -> Result<Latent> {
+    fn image(&mut self, request: &ImageRequest, mut progress: impl FnMut(Event)) -> Result<Latent> {
         self.prepare_prefixes(request)?;
         let size = request.cells();
         let elements = size.0 * size.1 * self.network.shape().channels;
@@ -255,7 +262,13 @@ impl Denoiser {
             )?;
             self.gpu.synchronize()?;
             step_seconds.push(start.elapsed().as_secs_f64());
-            on_step(i + 1, steps, step_seconds[i]);
+            progress(Event::Step(i + 1, steps, step_seconds[i]));
+            if let Some(limit) = self.temperature_limit {
+                let waited = self.gpu.cool_down(limit)?;
+                if !waited.is_zero() {
+                    progress(Event::Cooled(waited.as_secs_f64()));
+                }
+            }
         }
         let values = self.gpu.download(x.view())?;
         ensure!(
@@ -320,13 +333,19 @@ pub fn denoise(
         texts,
         modulations: times.iter().map(|t| t.to_bits()).zip(sets).collect(),
         prefixes: BTreeMap::new(),
+        temperature_limit: options.temperature_limit,
     };
     requests
         .iter()
         .enumerate()
         .map(|(image, request)| {
-            denoiser.image(request, |step, steps, seconds| {
-                progress(Progress::Step(image, step, steps, seconds));
+            denoiser.image(request, |event| {
+                progress(match event {
+                    Event::Step(step, steps, seconds) => {
+                        Progress::Step(image, step, steps, seconds)
+                    }
+                    Event::Cooled(seconds) => Progress::Cooled(seconds),
+                });
             })
         })
         .collect()

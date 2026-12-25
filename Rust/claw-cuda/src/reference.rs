@@ -148,8 +148,8 @@ pub fn convolve(s: Convolution, weight: &[f32], bias: &[f32], x: &[f32]) -> Vec<
     let mut out = Vec::with_capacity(rows * columns * s.output_channels);
     for r in 0..rows as isize {
         for c in 0..columns as isize {
-            for o in 0..s.output_channels {
-                let mut sum = f64::from(bias[o]);
+            for (o, bias) in bias.iter().enumerate() {
+                let mut sum = f64::from(*bias);
                 for i in 0..s.kernel as isize {
                     for j in 0..s.kernel as isize {
                         let (y, z) = (r + i - half, c + j - half);

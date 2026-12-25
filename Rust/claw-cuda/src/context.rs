@@ -6,6 +6,7 @@ use std::{
     marker::PhantomData,
     ops::{Deref, DerefMut, Range},
     rc::Rc,
+    time::Duration,
 };
 
 pub(crate) fn check(status: c_int) -> Result<()> {
@@ -55,6 +56,27 @@ pub fn devices() -> Result<Vec<DeviceDescription>> {
             })
         })
         .collect()
+}
+
+fn cool_down(
+    limit: i32,
+    mut temperature: impl FnMut() -> Result<i32>,
+    mut sleep: impl FnMut(Duration),
+) -> Result<Duration> {
+    const PAUSE: Duration = Duration::from_millis(500);
+    let mut waited = Duration::ZERO;
+    if temperature()? >= limit {
+        while temperature()? > limit - 4 {
+            ensure!(
+                waited < Duration::from_secs(600),
+                "the GPU is still above {} degrees Celsius after ten minutes without work",
+                limit - 4
+            );
+            sleep(PAUSE);
+            waited += PAUSE;
+        }
+    }
+    Ok(waited)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -108,6 +130,20 @@ impl Context {
         // SAFETY: valid context and output pointers.
         check(unsafe { ffi::claw_memory_information(self.raw(), &mut free, &mut total) })?;
         Ok((free, total))
+    }
+
+    /// Temperature of the GPU in degrees Celsius.
+    pub fn temperature(&self) -> Result<i32> {
+        let mut celsius = 0;
+        // SAFETY: valid context and output pointer.
+        check(unsafe { ffi::claw_temperature(self.raw(), &mut celsius) })?;
+        Ok(celsius)
+    }
+
+    /// If the GPU is at `limit` degrees Celsius or above, wait until it has cooled by
+    /// 4 degrees. Returns the time spent waiting. Call it when the GPU is idle.
+    pub fn cool_down(&self, limit: i32) -> Result<Duration> {
+        cool_down(limit, || self.temperature(), std::thread::sleep)
     }
 
     /// Bytes now allocated through this context.
@@ -477,5 +513,29 @@ impl Drop for HostBuffer {
         // SAFETY: allocated by claw_host_allocate and freed once; the call waits
         // for pending copies.
         unsafe { ffi::claw_host_free(self.context.raw(), self.pointer.cast()) };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Waiting time when the temperature falls by one degree per reading.
+    fn wait(start: i32, limit: i32) -> Result<Duration> {
+        let mut now = start + 1;
+        let read = || {
+            now -= 1;
+            Ok(now)
+        };
+        cool_down(limit, read, |_| ())
+    }
+
+    #[test]
+    fn cooling_starts_at_the_limit_and_ends_below_it() {
+        assert_eq!(wait(83, 84).unwrap(), Duration::ZERO);
+        // Readings 84 (start), 83, 82, 81 wait; 80 ends it.
+        assert_eq!(wait(84, 84).unwrap(), Duration::from_millis(1500));
+        let stuck = cool_down(84, || Ok(90), |_| ());
+        assert!(stuck.unwrap_err().to_string().contains("80 degrees"));
     }
 }

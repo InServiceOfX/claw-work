@@ -583,6 +583,7 @@ fn lengths_are_checked_and_memory_is_counted() -> Result<()> {
     let x = gpu.upload(&[1f32; 8])?;
     let mut y = gpu.allocate::<f32>(7)?;
     assert_eq!(gpu.allocated_bytes(), before + 60);
+    assert!((1..120).contains(&gpu.temperature()?));
     let e = gpu
         .apply(Function::Silu, x.view(), y.view_mut())
         .unwrap_err();

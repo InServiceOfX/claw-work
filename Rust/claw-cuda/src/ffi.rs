@@ -29,6 +29,7 @@ unsafe extern "C" {
         free_bytes: *mut usize,
         total_bytes: *mut usize,
     ) -> c_int;
+    pub fn claw_temperature(context: *mut RawContext, celsius: *mut c_int) -> c_int;
     pub fn claw_device_allocate(
         context: *mut RawContext,
         bytes: usize,

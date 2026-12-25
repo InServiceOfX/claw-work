@@ -42,6 +42,8 @@ int claw_device_describe(int device, char* name, size_t name_capacity, size_t* t
 int claw_context_create(int device, claw_context** context);
 void claw_context_destroy(claw_context* context);
 int claw_memory_information(claw_context* context, size_t* free_bytes, size_t* total_bytes);
+// Temperature of the GPU in degrees Celsius.
+int claw_temperature(claw_context* context, int* celsius);
 int claw_device_allocate(claw_context* context, size_t bytes, void** pointer);
 int claw_device_free(claw_context* context, void* pointer);
 // Page-locked host memory, which the GPU can read without a staging copy.
