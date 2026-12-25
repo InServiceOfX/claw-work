@@ -20,7 +20,8 @@ and [public/privacy boundary](PRIVACY.md).
   or Python; its libraries [`claw-cuda`](Rust/claw-cuda) and
   [`claw-tensors`](Rust/claw-tensors) are reusable. Includes a trade study of weight
   formats on an RTX 3060 and an RTX 3070 Laptop, and a LaTeX document that maps the
-  mathematics to the kernels.
+  mathematics to the kernels. [Setup on a new machine](Rust/claw-image/docs/SETUP.md)
+  for people and AI agents.
 
 - [Native Nemotron Rust library and server](Rust/claw-lm/README.md): original CUDA C++
   kernels, three decoding modes and a local OpenAI-compatible API; no PyTorch.

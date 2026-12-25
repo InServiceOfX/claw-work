@@ -10,4 +10,8 @@ release each network before the next is loaded.
 R-404 (MUST): write a PNG and a YAML record per image; never overwrite an existing
 file unless asked.
 R-405 (MUST NOT): download files or contact a network service.
+R-406 (MUST): leave at least 1 GiB of host memory available when page-locked memory is
+planned, because page-locked memory cannot be swapped out.
+R-407 (MUST): with a temperature limit in the profile, wait between steps until the GPU is
+4 degrees below the limit.
 </contract_rules>

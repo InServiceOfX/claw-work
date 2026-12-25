@@ -15,6 +15,9 @@ A *profile* describes the machine and the model files, a *job* what to draw. Com
 examples are in [`Deployments/claw-image`](../../Deployments/claw-image). Copy them to
 `.yml` files there, which Git ignores. Unknown keys are errors.
 
+[SETUP.md](docs/SETUP.md) gives the steps for a new machine, from a fresh clone to the first
+image, for people and for AI agents.
+
 Each image `name.png` comes with a record `name.yml`: prompt, seed, size, weight files,
 seconds per step and peak GPU memory. Existing images are not replaced unless
 `--overwrite` is given.
