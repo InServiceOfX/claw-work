@@ -31,9 +31,8 @@ pub(crate) fn read_header(file: &File) -> Result<Vec<TensorInfo>> {
         if name == "__metadata__" {
             continue;
         }
-        tensors.push(
-            descriptor(name, entry, 8 + length).with_context(|| format!("tensor {name}"))?,
-        );
+        tensors
+            .push(descriptor(name, entry, 8 + length).with_context(|| format!("tensor {name}"))?);
     }
     check_ranges(&tensors, file_length)?;
     Ok(tensors)

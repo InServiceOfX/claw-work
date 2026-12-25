@@ -16,3 +16,6 @@ claw-tensors = { path = "../claw-tensors" }
 
 [profile.test]
 opt-level = 3
+
+[dev-dependencies]
+tempfile = "3"

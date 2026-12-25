@@ -12,6 +12,7 @@ mod context;
 mod ffi;
 mod operations;
 pub mod reference;
+mod weights;
 
 pub use context::{
     Context, DeviceBuffer, DeviceDescription, Element, Event, HostBuffer, StreamKind, View,
@@ -19,6 +20,10 @@ pub use context::{
 };
 pub use operations::{
     Attention, AttentionShape, Convolution, Function, Linear, RotaryLayout, Rows,
+};
+pub use weights::{
+    BlockStore, BlockWeights, DeviceSlice, LowRank, ProductScratch, ReusableBlock, StoredMatrix,
+    Uploader, streamed_blocks,
 };
 
 /// A bfloat16 bit pattern.

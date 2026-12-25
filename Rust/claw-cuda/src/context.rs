@@ -405,6 +405,16 @@ impl<T: Element> View<'_, T> {
 }
 
 impl<'a> View<'a, u8> {
+    /// The same bytes read as FP32 values.
+    pub fn as_f32(self) -> View<'a, f32> {
+        assert!(self.length.is_multiple_of(4) && (self.pointer as usize).is_multiple_of(4));
+        View {
+            pointer: self.pointer.cast(),
+            length: self.length / 4,
+            lifetime: PhantomData,
+        }
+    }
+
     /// The same bytes read as bfloat16 values.
     pub fn as_bf16(self) -> View<'a, Bf16> {
         assert!(self.length.is_multiple_of(2) && (self.pointer as usize).is_multiple_of(2));

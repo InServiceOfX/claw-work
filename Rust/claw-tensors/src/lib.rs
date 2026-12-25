@@ -137,6 +137,25 @@ impl ModelFiles {
             .with_context(|| format!("read tensor {}", tensor.name))
     }
 
+    /// Copy `destination.len()` bytes of the payload, starting at byte `start`.
+    pub fn read_range(
+        &self,
+        tensor: &TensorInfo,
+        start: usize,
+        destination: &mut [u8],
+    ) -> Result<()> {
+        ensure!(
+            start
+                .checked_add(destination.len())
+                .is_some_and(|end| end <= tensor.bytes),
+            "{}: range exceeds the payload",
+            tensor.name
+        );
+        self.files[tensor.file]
+            .read_exact_at(destination, tensor.offset + start as u64)
+            .with_context(|| format!("read tensor {}", tensor.name))
+    }
+
     pub fn read(&self, tensor: &TensorInfo) -> Result<Vec<u8>> {
         let mut bytes = vec![0; tensor.bytes];
         self.read_into(tensor, &mut bytes)?;

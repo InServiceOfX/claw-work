@@ -124,7 +124,11 @@ fn sharded_safetensors_open_through_index_or_directory() {
     let dir = TempDir::new().unwrap();
     let one = r#"{"__metadata__":{"format":"pt"},"a":{"dtype":"F32","shape":[1,2],"data_offsets":[0,8]}}"#;
     let two = r#"{"b":{"dtype":"BF16","shape":[2],"data_offsets":[0,4]}}"#;
-    write(&dir, "m-1.safetensors", &safetensors(one, &floats(&[1., 2.])));
+    write(
+        &dir,
+        "m-1.safetensors",
+        &safetensors(one, &floats(&[1., 2.])),
+    );
     write(
         &dir,
         "m-2.safetensors",

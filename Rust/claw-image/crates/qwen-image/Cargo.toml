@@ -1,0 +1,18 @@
+[package]
+name = "qwen-image"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Qwen-Image 2.1 text-to-image inference on the claw-cuda modules"
+
+[dependencies]
+anyhow.workspace = true
+claw-cuda.workspace = true
+claw-tensors.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokenizers = { version = "0.22", default-features = false, features = ["onig"] }
+
+[dev-dependencies]
+tempfile.workspace = true
