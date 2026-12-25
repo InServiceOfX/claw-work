@@ -1,0 +1,15 @@
+% Library Rust/claw-tensors: read model files. No GPU code, no model names.
+
+Inputs: a path to a GGUF v3 file, a safetensors file, or a directory with a
+safetensors index. Outputs: tensor descriptors (name, shape in output-major order,
+storage type, absolute byte range) and bounded reads into caller-owned memory.
+
+<contract_rules>
+R-101 (MUST): validate magic, counts, alignment, shape products, offsets and file
+length with checked arithmetic before returning any descriptor.
+R-102 (MUST): support F32, F16, BF16, Q8_0, Q6_K, Q5_K, Q4_K and Q4_0, with block sizes
+taken from ggml, and give a sequential dequantization of each.
+R-103 (MUST): recognize a Git LFS pointer and report its expected size.
+R-104 (MUST NOT): write to, lock or map writable any model file.
+R-105 (MUST NOT): depend on a model architecture or on CUDA.
+</contract_rules>

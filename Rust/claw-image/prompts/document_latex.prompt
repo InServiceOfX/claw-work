@@ -1,0 +1,9 @@
+% Document docs/tex/QwenImageCUDA.tex: the mathematics of the model and the kernel map.
+
+<contract_rules>
+R-501 (MUST): define spaces and maps before use and separate exact statements over the
+reals from statements about floating-point arithmetic.
+R-502 (MUST): name the file, function and test of every kernel next to its formula.
+R-503 (MUST): prove the statements the implementation relies on for exactness.
+R-504 (MUST NOT): present a measurement as a theorem or an estimate as a measurement.
+</contract_rules>

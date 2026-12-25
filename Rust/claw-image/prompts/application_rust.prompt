@@ -1,0 +1,13 @@
+% Program crates/claw-image: command line, YAML, memory plan, batch, output files.
+
+<contract_rules>
+R-401 (MUST): read one profile and one job file, reject unknown keys, and let
+command-line options override the job.
+R-402 (MUST): compute the memory plan before allocation and refuse a plan that
+exceeds the GPU or host budget, with the numbers.
+R-403 (MUST): run the three phases (encode, denoise, decode) once each per batch and
+release each network before the next is loaded.
+R-404 (MUST): write a PNG and a YAML record per image; never overwrite an existing
+file unless asked.
+R-405 (MUST NOT): download files or contact a network service.
+</contract_rules>

@@ -1,0 +1,7 @@
+[
+  {"filename": "prompts/tensors_rust.prompt", "filepath": "../claw-tensors/src/lib.rs", "dependencies": [], "priority": 1, "description": "GGUF and safetensors readers", "tags": ["claw-image", "library"]},
+  {"filename": "prompts/cuda_cpp.prompt", "filepath": "../claw-cuda/native/Include/claw_cuda.h", "dependencies": ["prompts/tensors_rust.prompt"], "priority": 2, "description": "CUDA C++ common modules", "tags": ["claw-image", "library"]},
+  {"filename": "prompts/model_rust.prompt", "filepath": "crates/qwen-image/src/lib.rs", "dependencies": ["prompts/tensors_rust.prompt", "prompts/cuda_cpp.prompt"], "priority": 3, "description": "Qwen-Image 2.1 text to image", "tags": ["claw-image", "model"]},
+  {"filename": "prompts/application_rust.prompt", "filepath": "crates/claw-image/src/main.rs", "dependencies": ["prompts/model_rust.prompt"], "priority": 4, "description": "command line program", "tags": ["claw-image", "application"]},
+  {"filename": "prompts/document_latex.prompt", "filepath": "docs/tex/QwenImageCUDA.tex", "dependencies": ["prompts/cuda_cpp.prompt", "prompts/model_rust.prompt"], "priority": 5, "description": "mathematics and kernel map", "tags": ["claw-image", "document"]}
+]

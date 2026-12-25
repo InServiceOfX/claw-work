@@ -1,0 +1,18 @@
+[package]
+name = "claw-cuda"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Common CUDA C++ modules for neural-network inference, with safe Rust wrappers"
+build = "build.rs"
+links = "claw_cuda"
+
+[workspace]
+
+[dependencies]
+anyhow = "1"
+claw-tensors = { path = "../claw-tensors" }
+
+[profile.test]
+opt-level = 3

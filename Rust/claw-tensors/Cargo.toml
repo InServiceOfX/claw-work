@@ -1,0 +1,17 @@
+[package]
+name = "claw-tensors"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+description = "Read-only access to GGUF and safetensors model files"
+
+[workspace]
+
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

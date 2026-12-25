@@ -1,0 +1,15 @@
+% Library crates/qwen-image: Qwen-Image 2.1 text to image on top of claw-cuda.
+
+Components: prompt template and tokenizer; Qwen3-VL-8B language layers, evaluated one
+layer at a time; the 32-block transformer with a prefix cache; flow-matching Euler
+steps with optional classifier-free guidance; the VAE decoder.
+
+<contract_rules>
+R-301 (MUST): follow the upstream Diffusers source at the commit recorded in
+docs/MODEL_PORT.md; record each deliberate difference there.
+R-302 (MUST): evaluate the text prefix once per prompt and reuse its keys and values,
+which is exact because the prefix does not depend on the time step or the image.
+R-303 (MUST): apply low-rank adapters as W x + s B (A x), without changing W.
+R-304 (MUST): accept resident and streamed blocks with identical results.
+R-305 (MUST NOT): approximate the VAE decoder by blended tiles.
+</contract_rules>

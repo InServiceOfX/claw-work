@@ -1,0 +1,18 @@
+% Library Rust/claw-cuda: common CUDA C++ modules, C ABI, safe Rust wrappers,
+% sequential reference implementations. No model names.
+
+Modules: Runtime (context, device and page-locked buffers, streams, events),
+Quantization, LinearAlgebra (cuBLAS products), Normalization, Rotary, Attention,
+Activation, Convolution, RandomNumbers, Sampling.
+
+<contract_rules>
+R-201 (MUST): compile ahead of time with nvcc for sm_86; check every CUDA and cuBLAS
+status; own each resource in a C++ object with a destructor.
+R-202 (MUST): keep the computation in CUDA C++; the Rust side only validates lengths,
+orders the calls and moves host data.
+R-203 (MUST): state in each header the formula, the array layout and the precision of
+inputs, accumulation and outputs.
+R-204 (MUST): provide a sequential Rust reference for each kernel, derived from the
+formula, and a test that compares them.
+R-205 (MUST NOT): return a result after a failed CUDA call, or fall back to the CPU.
+</contract_rules>
