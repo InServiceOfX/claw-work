@@ -1,0 +1,3 @@
+# Machine-specific configuration. Commit templates only.
+profiles/*.yml
+jobs/*.yml

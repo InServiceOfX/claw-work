@@ -101,3 +101,45 @@ pub(crate) fn shards_of_index(index: &Path) -> Result<Vec<PathBuf>> {
         })
         .collect()
 }
+
+/// Write FP32 arrays and string metadata as a safetensors file. The file appears
+/// under its name only when it is complete.
+pub fn write(
+    path: &Path,
+    arrays: &[(&str, &[usize], &[f32])],
+    metadata: &[(&str, &str)],
+) -> Result<()> {
+    let mut header = serde_json::Map::new();
+    if !metadata.is_empty() {
+        let entries = metadata.iter().map(|(k, v)| (k.to_string(), (*v).into()));
+        header.insert("__metadata__".into(), Value::Object(entries.collect()));
+    }
+    let mut end = 0;
+    for (name, shape, values) in arrays {
+        ensure!(
+            shape.iter().product::<usize>() == values.len(),
+            "{name}: shape and length differ"
+        );
+        let start = end;
+        end += 4 * values.len();
+        let entry =
+            serde_json::json!({"dtype": "F32", "shape": shape, "data_offsets": [start, end]});
+        ensure!(
+            header.insert(name.to_string(), entry).is_none(),
+            "repeated name {name}"
+        );
+    }
+    let mut text = serde_json::to_vec(&Value::Object(header))?;
+    text.resize(text.len().next_multiple_of(8), b' ');
+    let mut bytes = Vec::with_capacity(8 + text.len() + end);
+    bytes.extend((text.len() as u64).to_le_bytes());
+    bytes.extend(text);
+    for (_, _, values) in arrays {
+        values.iter().for_each(|v| bytes.extend(v.to_le_bytes()));
+    }
+    let mut partial = path.as_os_str().to_owned();
+    partial.push(".partial");
+    let partial = PathBuf::from(partial);
+    std::fs::write(&partial, bytes).with_context(|| format!("write {}", partial.display()))?;
+    std::fs::rename(&partial, path).with_context(|| format!("write {}", path.display()))
+}

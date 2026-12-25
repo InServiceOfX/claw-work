@@ -84,37 +84,45 @@ pub fn rotate(
     out
 }
 
+/// softmax_k(<query[q, h], key[k, g]> / sqrt(head_width)) in `[queries, heads, keys]`,
+/// zero for the keys that a query does not see.
+pub fn attention_weights(s: AttentionShape, query: &[f32], key: &[f32]) -> Vec<f64> {
+    let d = s.head_width;
+    let sharing = s.heads / s.key_heads;
+    let mut out = vec![0f64; s.queries * s.heads * s.keys];
+    for (row, weights) in out.chunks_exact_mut(s.keys).enumerate() {
+        let (q, h) = (row / s.heads, row % s.heads);
+        let visible = s.causal_offset.map_or(s.keys, |m| s.keys.min(q + m + 1));
+        let query = &query[row * d..][..d];
+        let weights = &mut weights[..visible];
+        for (k, score) in weights.iter_mut().enumerate() {
+            let key = &key[(k * s.key_heads + h / sharing) * d..][..d];
+            let products = query.iter().zip(key);
+            let dot: f64 = products.map(|(a, b)| f64::from(*a) * f64::from(*b)).sum();
+            *score = dot / (d as f64).sqrt();
+        }
+        let maximum = weights.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        weights.iter_mut().for_each(|v| *v = (*v - maximum).exp());
+        let total: f64 = weights.iter().sum();
+        weights.iter_mut().for_each(|v| *v /= total);
+    }
+    out
+}
+
 pub fn attention(s: AttentionShape, query: &[f32], key: &[f32], value: &[f32]) -> Vec<f32> {
     let d = s.head_width;
     let sharing = s.heads / s.key_heads;
+    let weights = attention_weights(s, query, key);
     let mut out = vec![0f32; s.queries * s.heads * d];
-    for q in 0..s.queries {
-        let visible = s.causal_offset.map_or(s.keys, |m| s.keys.min(q + m + 1));
-        for h in 0..s.heads {
-            let g = h / sharing;
-            let row = &query[(q * s.heads + h) * d..][..d];
-            let scores: Vec<f64> = (0..visible)
-                .map(|k| {
-                    let column = &key[(k * s.key_heads + g) * d..][..d];
-                    let dot: f64 = row
-                        .iter()
-                        .zip(column)
-                        .map(|(a, b)| f64::from(*a) * f64::from(*b))
-                        .sum();
-                    dot / (d as f64).sqrt()
-                })
-                .collect();
-            let maximum = scores.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-            let weights: Vec<f64> = scores.iter().map(|v| (v - maximum).exp()).collect();
-            let total: f64 = weights.iter().sum();
-            for c in 0..d {
-                let sum: f64 = weights
-                    .iter()
-                    .enumerate()
-                    .map(|(k, w)| w * f64::from(value[(k * s.key_heads + g) * d + c]))
-                    .sum();
-                out[(q * s.heads + h) * d + c] = (sum / total) as f32;
-            }
+    for (row, out) in out.chunks_exact_mut(d).enumerate() {
+        let g = row % s.heads / sharing;
+        for (c, out) in out.iter_mut().enumerate() {
+            let sum: f64 = weights[row * s.keys..][..s.keys]
+                .iter()
+                .enumerate()
+                .map(|(k, w)| w * f64::from(value[(k * s.key_heads + g) * d + c]))
+                .sum();
+            *out = sum as f32;
         }
     }
     out

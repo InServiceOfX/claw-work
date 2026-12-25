@@ -22,6 +22,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub use safetensors::write as write_safetensors;
 pub use storage::StorageType;
 
 /// Descriptor of one stored tensor.

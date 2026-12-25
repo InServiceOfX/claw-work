@@ -1,0 +1,23 @@
+# Job: what to draw. Copy to a .yml file and edit; .yml files here stay out of Git.
+
+output_directory: /path/to/images
+base_filename: example
+width: 1024                 # multiples of 32
+height: 1024
+seed: 1                     # image k of a prompt uses seed + k
+number_of_images: 2         # per prompt
+
+# steps: 8                  # override the profile
+# guidance: 1.0
+# guidance_step: 0.0        # added from one image of a prompt to the next
+# negative_prompt: " "      # used only when the guidance is not 1
+# keep_transparency: false  # true writes the opacity channel
+# save_latents: false       # also write the latent array as safetensors
+
+prompts:
+  - A blue ceramic mug on a wooden table by a window, morning light, photograph
+  - prompt: A red wool hat on a snow-covered fence post, photograph
+    width: 768
+    height: 1152
+    seed: 7
+    number_of_images: 1

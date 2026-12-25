@@ -168,3 +168,19 @@ fn a_git_lfs_pointer_is_named_as_such() {
     let message = error(write(&dir, "model.gguf", text.as_bytes()));
     assert!(message.contains("Git LFS pointer") && message.contains("14230000000"));
 }
+
+#[test]
+fn written_files_can_be_read_back() {
+    let dir = TempDir::new().unwrap();
+    let path = dir.path().join("w.safetensors");
+    let (a, b) = ([1f32, 2., 3., 4., 5., 6.], [7f32]);
+    let arrays: [(&str, &[usize], &[f32]); 2] = [("a", &[2, 3], &a), ("b", &[1], &b)];
+    claw_tensors::write_safetensors(&path, &arrays, &[("seed", "5")]).unwrap();
+    let model = ModelFiles::open(&path).unwrap();
+    assert_eq!(model.tensor("a").unwrap().shape, [2, 3]);
+    assert_eq!(model.read_f32("a").unwrap(), a);
+    assert_eq!(model.read_f32("b").unwrap(), b);
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    let wrong: [(&str, &[usize], &[f32]); 1] = [("a", &[2], &a)];
+    assert!(claw_tensors::write_safetensors(&path, &wrong, &[]).is_err());
+}

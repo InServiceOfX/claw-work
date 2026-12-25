@@ -1,0 +1,12 @@
+device: 0
+model:
+  transformer: /path/to/transformer.gguf
+  adapter:
+    path: /path/to/adapter.safetensors
+  text_encoder: /path/to/text_encoder
+  tokenizer: /path/to/processor/tokenizer.json
+  decoder: /path/to/vae
+sampler:
+  steps: 8
+  guidance: 1.0
+  terminal_level: null

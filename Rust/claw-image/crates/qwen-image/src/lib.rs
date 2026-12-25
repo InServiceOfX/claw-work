@@ -13,6 +13,7 @@
 //! deliberate differences from it are recorded in `docs/MODEL_PORT.md`.
 
 pub mod decoder;
+pub mod pipeline;
 pub mod plan;
 pub mod prompt;
 pub mod rotary;

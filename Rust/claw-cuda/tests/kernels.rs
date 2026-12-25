@@ -274,6 +274,104 @@ fn materialized_attention_in_both_precisions_and_any_strip() -> Result<()> {
     Ok(())
 }
 
+/// The fused kernel multiplies the values by weights w_k that are the softmax
+/// weights P_k, each rounded to BF16, divided by the sum of the rounded weights.
+/// Then sum_k w_k = 1 and
+///   |sum_k w_k V_k - O| <= u / (1 - u) sum_k P_k |V_k - O|,   u = 2^-8.
+/// The rest of the arithmetic is in FP32.
+#[test]
+fn fused_attention_is_a_convex_combination_with_rounded_weights() -> Result<()> {
+    let gpu = context();
+    let mut shapes = attention_shapes();
+    let large = |queries, keys, causal_offset| AttentionShape {
+        queries,
+        keys,
+        heads: 4,
+        key_heads: 2,
+        head_width: 128,
+        causal_offset,
+    };
+    shapes.push(large(64, 64, None));
+    shapes.push(large(65, 129, None));
+    shapes.push(large(200, 330, Some(130)));
+    shapes.push(large(150, 150, Some(0)));
+    // Larger scores make a softmax more concentrated; keys that grow with their index
+    // move the running maximum from tile to tile.
+    for (shape, scale) in shapes.iter().flat_map(|s| [(*s, 0.1), (*s, 1.), (*s, 24.)]) {
+        let d = shape.head_width;
+        let rounded = |values: Vec<f32>| -> (Vec<f32>, Vec<Bf16>) {
+            let short: Vec<Bf16> = values.into_iter().map(Bf16::from_f32).collect();
+            (short.iter().map(|v| v.to_f32()).collect(), short)
+        };
+        let q = values(8, shape.queries * shape.heads * d);
+        let (q, qs) = rounded(q.iter().map(|v| v * scale).collect());
+        let k = values(9, shape.keys * shape.key_heads * d);
+        let growth = |i: usize| 0.5 + (i / (shape.key_heads * d)) as f32 / shape.keys as f32;
+        let (k, ks) = rounded(k.iter().enumerate().map(|(i, v)| v * growth(i)).collect());
+        let (v, vs) = short_values(10, k.len());
+        let weights = reference::attention_weights(shape, &q, &k);
+        let want = reference::attention(shape, &q, &k, &v);
+
+        let (a, b, c) = (gpu.upload(&qs)?, gpu.upload(&ks)?, gpu.upload(&vs)?);
+        let problem = Attention {
+            shape,
+            query: a.view(),
+            key: b.view(),
+            value: c.view(),
+        };
+        let mut y = gpu.allocate::<f32>(want.len())?;
+        gpu.attention_fused(&problem, y.view_mut())?;
+        let got = gpu.download(y.view())?;
+        let sharing = shape.heads / shape.key_heads;
+        for (i, (got, want)) in got.iter().zip(&want).enumerate() {
+            let (row, column) = (i / d, i % d);
+            let g = row % shape.heads / sharing;
+            let (mut spread, mut size) = (0., 0.);
+            for (k, w) in weights[row * shape.keys..][..shape.keys].iter().enumerate() {
+                let value = f64::from(v[(k * shape.key_heads + g) * d + column]);
+                spread += w * (value - f64::from(*want)).abs();
+                size += w * value.abs();
+            }
+            let u = 2f64.powi(-8);
+            // FP32 part: the scores have size |q||k| / sqrt(d), and an absolute error
+            // of a score is a relative error of its weight.
+            let bound = u / (1. - u) * spread + 1e-5 * f64::from(1f32.max(scale)) * size + 1e-7;
+            let error = f64::from((got - want).abs());
+            assert!(
+                error <= bound,
+                "{shape:?}, scale {scale}, entry {i}: {got} for {want}, error {error:.2e} > {bound:.2e}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn fused_attention_refuses_other_head_widths() -> Result<()> {
+    let gpu = context();
+    let shape = AttentionShape {
+        queries: 1,
+        keys: 1,
+        heads: 1,
+        key_heads: 1,
+        head_width: 64,
+        causal_offset: None,
+    };
+    let x = gpu.upload(&[Bf16::from_f32(1.); 64])?;
+    let problem = Attention {
+        shape,
+        query: x.view(),
+        key: x.view(),
+        value: x.view(),
+    };
+    let mut y = gpu.allocate::<f32>(64)?;
+    let message = format!(
+        "{:#}",
+        gpu.attention_fused(&problem, y.view_mut()).unwrap_err()
+    );
+    assert!(message.contains("128"), "{message}");
+    Ok(())
+}
 #[test]
 fn pointwise_maps_and_sums() -> Result<()> {
     let gpu = context();
