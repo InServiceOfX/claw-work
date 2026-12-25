@@ -15,6 +15,13 @@ and [public/privacy boundary](PRIVACY.md).
 - [CUDA llama.cpp deployment](Deployments/Scripts/llama-cpp-server/README.md): moved
   profile-driven launcher, local GGUF auditing, measured model checks and Pi setup.
 
+- [claw-image](Rust/claw-image/README.md): text-to-image generation with Qwen-Image 2.1
+  from YAML profiles and jobs. CUDA C++ kernels with a Rust host, no PyTorch, Diffusers
+  or Python; its libraries [`claw-cuda`](Rust/claw-cuda) and
+  [`claw-tensors`](Rust/claw-tensors) are reusable. Includes a trade study of weight
+  formats on an RTX 3060 and an RTX 3070 Laptop, and a LaTeX document that maps the
+  mathematics to the kernels.
+
 - [Native Nemotron Rust library and server](Rust/claw-lm/README.md): original CUDA C++
   kernels, three decoding modes and a local OpenAI-compatible API; no PyTorch.
 

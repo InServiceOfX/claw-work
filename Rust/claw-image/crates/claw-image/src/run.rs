@@ -7,10 +7,12 @@ use crate::{
 };
 use anyhow::{Context as _, Result, ensure};
 use claw_cuda::Context;
-use claw_tensors::write_safetensors;
+use claw_tensors::{ModelFiles, write_safetensors};
 use qwen_image::{
     decoder::Decoder,
-    pipeline::{DenoiseOptions, EncodedPrompt, Latent, Progress, denoise, encode_prompts},
+    pipeline::{
+        DenoiseOptions, EncodedPrompt, ImageRequest, Latent, Progress, denoise, encode_prompts,
+    },
     plan::MemoryPlan,
     prompt::PromptTokenizer,
 };
@@ -180,6 +182,12 @@ pub fn generate(profile: &Profile, job: &Job, overwrite: bool) -> Result<Vec<Pat
         .find(|d| d.index == profile.device)
         .context("the selected device is not listed")?;
     let (prompts, requests) = requests(&images);
+    plan(
+        profile,
+        &denoise_options(profile, &gpu)?,
+        &prompts,
+        &requests,
+    )?;
     let start = Instant::now();
     let encoded = encoded(&gpu, profile, &prompts)?;
     eprintln!(
@@ -275,16 +283,32 @@ pub fn save_latent(path: &std::path::Path, latent: &Latent) -> Result<()> {
     write_safetensors(path, &[("latent", &shape, &latent.values)], &[])
 }
 
-/// The memory plan of a job, without loading weights. Prompts are assumed to have
-/// `prompt_tokens` tokens.
-pub fn check(profile: &Profile, job: &Job, prompt_tokens: usize) -> Result<MemoryPlan> {
+/// Memory plan of a job. Opens every model file and tokenizes the prompts, but reads no
+/// weights, so that mistakes appear before the long computation.
+fn plan(
+    profile: &Profile,
+    options: &DenoiseOptions,
+    prompts: &[&str],
+    requests: &[ImageRequest],
+) -> Result<MemoryPlan> {
+    ModelFiles::open(&profile.model.text_encoder)?;
+    ModelFiles::open(&profile.model.decoder)?;
+    let tokenizer = PromptTokenizer::open(&profile.model.tokenizer)?;
+    let lengths = prompts
+        .iter()
+        .map(|p| tokenizer.prompt(p).map(|t| t.ids.len() - t.skipped))
+        .collect::<Result<Vec<_>>>()?;
+    let (files, adapter) = options.open()?;
+    Ok(options
+        .plan(&files, adapter.as_ref(), &lengths, requests)?
+        .1)
+}
+
+/// The memory plan of a job, without computing anything.
+pub fn check(profile: &Profile, job: &Job) -> Result<MemoryPlan> {
     let images = job.images(&profile.sampler)?;
     let (prompts, requests) = requests(&images);
     let gpu = Context::new(profile.device)?;
     let options = denoise_options(profile, &gpu)?;
-    let (files, adapter) = options.open()?;
-    let lengths = vec![prompt_tokens; prompts.len()];
-    Ok(options
-        .plan(&files, adapter.as_ref(), &lengths, &requests)?
-        .1)
+    plan(profile, &options, &prompts, &requests)
 }

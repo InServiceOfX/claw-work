@@ -1,4 +1,4 @@
-use anyhow::{Result, ensure};
+use anyhow::Result;
 use clap::{Args, Parser, Subcommand};
 use claw_image::{
     configuration::{Job, Profile, PromptEntry, read},
@@ -29,9 +29,6 @@ enum Command {
     Check {
         #[command(flatten)]
         files: Files,
-        /// Prompt length to assume.
-        #[arg(long, default_value_t = 300)]
-        prompt_tokens: usize,
     },
     /// List the GPUs with the numbers used in profiles.
     Devices,
@@ -103,16 +100,9 @@ fn main() -> Result<()> {
                 println!("{}", path.display());
             }
         }
-        Command::Check {
-            files,
-            prompt_tokens,
-        } => {
-            ensure!(prompt_tokens > 0, "prompt_tokens must be positive");
+        Command::Check { files } => {
             let (profile, job) = files.read()?;
-            println!(
-                "{}",
-                run::describe(&run::check(&profile, &job, prompt_tokens)?)
-            );
+            println!("{}", run::describe(&run::check(&profile, &job)?));
         }
         Command::Devices => {
             for d in claw_cuda::devices()? {
