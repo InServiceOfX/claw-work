@@ -1,0 +1,7 @@
+# Engraved output is regenerated from .ly sources.
+*.pdf
+*.midi
+*.mid
+*.png
+*.svg
+*.ps

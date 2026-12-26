@@ -73,6 +73,10 @@ local harness may merge and ordinary non-force push to master when explicitly as
   [`book-ocr`](skills/book-ocr/SKILL.md) skill (install with
   `skills/install-book-ocr-skill.sh`). Books and OCR outputs are never committed.
 
+- Sheet music PDF engraving: [`Tools/sheet-music`](Tools/sheet-music/README.md)
+  writes piano and other staff notation as LilyPond `.ly` sources and engraves
+  printable PDFs. Generated scores stay outside Git.
+
 ## Publishing tools
 
 - [YouTube publishing CLI](Tools/social-publish/README.md): harness-neutral desktop
