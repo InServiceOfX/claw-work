@@ -1,23 +1,19 @@
 # Sheet music handoff
 
-Branch `feat/sheet-music-pdf`. The initial workflow used a temporary LilyPond
-2.26.0 release to engrave the synthetic five-finger study. The current direction
-is a Linux/macOS Rust port, with the local 2.26.0 LilyPond source as reference.
-[README.md](README.md) records the source build, current feature coverage, and
-engraving commands.
+Branch `feat/sheet-music-pdf`. Stock LilyPond 2.26.0 is the standard local
+engraver. Use [SETUP.md](SETUP.md) to build from the local checkout or
+select a binary already on disk. [README.md](README.md) covers the score
+workflow and the optional Rust spacing experiment.
 
-- The Rust launcher takes editable `.ly` text and invokes a local engraver.
-- [engine-spacing/](engine-spacing/) ports the spring length and blocking force
-  used by LilyPond's spacing engine. The patch links that implementation into
-  the upstream build. More of the engraver can migrate behind the existing score
-  workflow as components are verified.
-- Linux reference PDF and PNG rendering can use a locally extracted 2.26.0
-  release. A complete local build of the patched source needs the upstream
-  development prerequisites. Verify that build against stock rendering, then
-  test on macOS.
-- Use the PDF or LilyPond's PNG output for page review. The OCR pipeline's
-  PDFium renderer can rasterize the PDF directly. Scan-to-score recognition is
-  separate work.
+- On Linux, the official extracted 2.26.0 release produced PDF and PNG from
+  the synthetic five-finger study. Run the same smoke test after setup.
+  Stock source compilation and macOS setup still need end-to-end verification.
+- The optional Rust launcher invokes a local engraver. The separately
+  buildable spacing crate matched the original C++ in a Linux comparison.
+  The full patched build was blocked by missing Guile and Boehm GC
+  development packages.
+- Review the PDF or LilyPond's PNG output. The OCR pipeline's PDFium renderer
+  can rasterize the exact PDF. Scan-to-score recognition is separate work.
 
 Keep generated scores, page images, scans, and personal paths out of Git.
 Do not push without the user's request.

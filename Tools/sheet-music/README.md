@@ -1,9 +1,9 @@
 # Sheet music
 
 Author a score as plain-text LilyPond `.ly`, then engrave a print-ready PDF.
-The Rust CLI runs on Linux and macOS. LilyPond 2.26.0 supplies the current
-engraving engine. The first native port moves the spacing spring calculations
-into Rust and links them into a local build of LilyPond.
+Stock LilyPond 2.26.0 is the standard engraver on Linux and macOS.
+[SETUP.md](SETUP.md) covers building from a local checkout, installing under
+your own account, and verifying PDF and PNG output.
 
 ## Engrave a score
 
@@ -26,7 +26,7 @@ Marker, Nougat, a GPU job, or Poppler. Marker and Nougat cover prose and math.
 Recognizing pitches, durations, voices, and other notation in a scan would
 require optical music recognition and a separate verification workflow.
 
-## Build the Rust spacing port from a local checkout
+## Optional Rust spacing experiment
 
 The patch targets LilyPond tag `v2.26.0` (commit
 `3596756be0fac1f81066a99d2054329212172b2d`). It sends the force limit and
@@ -35,14 +35,13 @@ Rust library. The library is GPL-3.0-or-later and carries the upstream notice
 and license in [engine-spacing/](engine-spacing/). The command-line launcher
 is MIT licensed.
 
-Once the [upstream build prerequisites](https://lilypond.org/doc/v2.26/Documentation/contributor/compiling)
-are available, build in a disposable source tree. Use GNU make (`make` below,
-often `gmake` on macOS). Use build paths without spaces for the upstream
-makefiles.
+Use the build prerequisites and platform choices in [SETUP.md](SETUP.md).
+Build the experiment in a separate disposable source tree.
 
 ```sh
 sheet_music_dir="$PWD"
 lilypond_checkout=/path/to/local/lilypond-checkout
+lilypond_make=make          # Use gmake on macOS.
 lilypond_source="$(mktemp -d /tmp/claw-lilypond.XXXXXXXX)"
 
 cargo build --release --manifest-path "$sheet_music_dir/engine-spacing/Cargo.toml" \
@@ -53,8 +52,8 @@ git -C "$lilypond_checkout" archive v2.26.0 | tar -x -C "$lilypond_source"
   patch -p1 < "$sheet_music_dir/patches/lilypond-2.26.0-rust-spacing.patch"
   mkdir build
   cd build
-  ../autogen.sh
-  make -j4 RUST_SPACING_LIB="$lilypond_source/rust/release/libclaw_sheet_spacing.a"
+  ../autogen.sh --disable-documentation
+  "$lilypond_make" -j4 all RUST_SPACING_LIB="$lilypond_source/rust/release/libclaw_sheet_spacing.a"
 )
 LILYPOND="$lilypond_source/build/out/bin/lilypond" \
   scripts/engrave.sh examples/five-finger-study.ly --out /tmp/sheet-music

@@ -1,11 +1,12 @@
 # AGENTS.md — Tools/sheet-music
 
-Read [HANDOFF.md](HANDOFF.md) and [README.md](README.md).
+Read [SETUP.md](SETUP.md) and [README.md](README.md). See [HANDOFF.md](HANDOFF.md)
+for verification history.
 
-Author piano and other staff notation as LilyPond text. Compile via the Rust
-launcher and a local LilyPond build. Prefer a build from tag `v2.26.0` with the
-Rust spacing patch, or use a locally extracted 2.26.0 reference build while
-source-build prerequisites are pending. Keep the upstream clone separate.
+Author piano and other staff notation as LilyPond text. Use stock LilyPond
+2.26.0, whether built locally from source or extracted from the official
+package. Run it directly or use the Rust launcher. Keep the upstream clone
+separate from this repo.
 
 1. Write or edit a `.ly` file. Start from
    [examples/five-finger-study.ly](examples/five-finger-study.ly) for piano.
