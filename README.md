@@ -75,7 +75,8 @@ local harness may merge and ordinary non-force push to master when explicitly as
 
 - Sheet music PDF engraving: [`Tools/sheet-music`](Tools/sheet-music/README.md)
   writes piano and other staff notation as LilyPond `.ly` sources and engraves
-  printable PDFs. Generated scores stay outside Git.
+  printable PDFs. Generated scores stay outside Git. Continue from
+  [`Tools/sheet-music/HANDOFF.md`](Tools/sheet-music/HANDOFF.md).
 
 ## Publishing tools
 

@@ -3,6 +3,9 @@
 Author piano and other staff notation as text, then engrave a printable PDF.
 This is for writing scores, not for photographing or scanning existing pages.
 
+Continue from [`HANDOFF.md`](HANDOFF.md). Agents should also read
+[`AGENTS.md`](AGENTS.md).
+
 The engraver is [GNU LilyPond](https://lilypond.org/). An agent writes a `.ly`
 source file; LilyPond produces the PDF. The source stays in Git. Generated PDFs,
 MIDI, and page images stay outside the repository.

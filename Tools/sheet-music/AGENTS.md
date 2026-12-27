@@ -1,5 +1,8 @@
 # AGENTS.md — Tools/sheet-music
 
+Read [`HANDOFF.md`](HANDOFF.md) first. It records the 2026-12-26 decision,
+what was verified, and the next steps.
+
 ## Scope
 
 Write staff notation as LilyPond `.ly` files and engrave PDF with a local
