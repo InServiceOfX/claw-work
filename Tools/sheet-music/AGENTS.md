@@ -1,41 +1,22 @@
 # AGENTS.md — Tools/sheet-music
 
-Read [`HANDOFF.md`](HANDOFF.md) first. It records the 2026-12-26 decision,
-what was verified, and the next steps.
+Read [HANDOFF.md](HANDOFF.md) and [README.md](README.md).
 
-## Scope
+Author piano and other staff notation as LilyPond text. Compile via the Rust
+launcher and a local LilyPond build. Prefer a build from tag `v2.26.0` with the
+Rust spacing patch, or use a locally extracted 2.26.0 reference build while
+source-build prerequisites are pending. Keep the upstream clone separate.
 
-Write staff notation as LilyPond `.ly` files and engrave PDF with a local
-`lilypond` binary. Piano scores are the default case.
+1. Write or edit a `.ly` file. Start from
+   [examples/five-finger-study.ly](examples/five-finger-study.ly) for piano.
+   Use bar checks and specify fingerings, dynamics, and articulation as needed.
+2. Run `scripts/engrave.sh FILE.ly --out DIR` with the output outside Git.
+   Add `--png` for direct page previews.
+3. Review the PDF or preview page images for clefs, pitches, barlines,
+   fingerings, accidentals, and collisions.
+4. Commit source only. Keep PDFs, MIDI, scans, and page renders out of Git.
 
-This is authoring. Transcribing a scanned score is a different job (optical
-music recognition) and is out of scope here.
-
-## If asked to write piano sheet music
-
-1. Confirm `lilypond --version`. Prefer 2.26.0. If it is missing, stop and
-   report the install steps in [`README.md`](README.md). Do not invent a PDF
-   by drawing staves with a graphics library.
-2. Write a `.ly` file. Start from
-   [`examples/five-finger-study.ly`](examples/five-finger-study.ly):
-   `\version`, `\header`, upper and lower voices, `\new PianoStaff`.
-3. Engrave with `scripts/engrave.sh FILE.ly --out DIR`. Put `DIR` outside Git.
-4. Read the PDF or page PNGs. Check that both staves, barlines, fingerings,
-   and accidentals match the intended music. LilyPond can succeed and still
-   produce a musically wrong page.
-5. Commit only source, scripts, and docs. Never commit PDFs, MIDI, scans, or
-   page renders. Never commit a copyrighted score or a personal filesystem path.
-
-## Conventions
-
-- One piece per `.ly` file unless the request is a book of short exercises.
-- Keep `\version` aligned with the installed LilyPond.
-- Use `|` bar checks so a duration error fails at the right bar.
-- Fingerings are `-1` through `-5` after the note.
-- Generated output belongs in `--out`, not beside tracked sources, unless the
-  human asked for a local preview in the working tree.
-
-## Git
-
-Follow the repository root [`AGENTS.md`](../../AGENTS.md), [`BOTS.md`](../../BOTS.md),
-and [`PRIVACY.md`](../../PRIVACY.md).
+Follow the root [AGENTS.md](../../AGENTS.md), [BOTS.md](../../BOTS.md), and
+[PRIVACY.md](../../PRIVACY.md). Include attribution and licensing when adapting
+upstream code. Use only original, authorized user-provided, or eligible
+public-domain scores.

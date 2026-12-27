@@ -1,0 +1,66 @@
+diff --git a/lily/spring.cc b/lily/spring.cc
+--- a/lily/spring.cc
++++ b/lily/spring.cc
+@@ -38,0 +39,5 @@
++extern "C" double claw_sheet_spring_blocking_force (double, double, double,
++                                                     double);
++extern "C" double claw_sheet_spring_length (double, double, double, double,
++                                             double, double);
++
+@@ -65,18 +70,3 @@
+-  // blocking_force_ is the value of force
+-  //   below which length(force) is constant, and
+-  //   above which length(force) varies according to inverse_*_strength.
+-  // Simple_spacer::compress_line() depends on the condition above.
+-  // We assume inverse_*_strength are non-negative.
+-  if (min_distance_ > ideal_distance_)
+-    if (inverse_stretch_strength_ > 0.0)
+-      blocking_force_
+-        = (min_distance_ - ideal_distance_) / inverse_stretch_strength_;
+-    else
+-      // Conceptually, this should be +inf, but 0.0 meets the requirements
+-      //  of Simple_spacer and creates fewer cases of 0.0*inf to handle.
+-      blocking_force_ = 0.0;
+-  else if (inverse_compress_strength_ > 0.0)
+-    blocking_force_
+-      = (min_distance_ - ideal_distance_) / inverse_compress_strength_;
+-  else
+-    blocking_force_ = 0.0;
++  blocking_force_ = claw_sheet_spring_blocking_force (
++    ideal_distance_, min_distance_, inverse_stretch_strength_,
++    inverse_compress_strength_);
+@@ -221,17 +211,8 @@
+-  Real force = std::max (f, blocking_force_);
+-  Real inv_k
+-    = force < 0.0 ? inverse_compress_strength_ : inverse_stretch_strength_;
+-
+-  if (std::isinf (force))
+-    {
+-      // This only happens for +inf; -inf is impossible, as
+-      // blocking_force_ is finite.
+-      programming_error ("cruelty to springs");
+-      force = 0.0;
+-    }
+-
+-  // There is a corner case here: if min_distance_ is larger than
+-  // distance_ but the spring is fixed, then inv_k will be zero
+-  // and we need to make sure that we return min_distance_.
+-  return std::max (min_distance_, ideal_distance_ + force * inv_k);
+-}
++  if (std::isinf (std::max (f, blocking_force_)))
++    programming_error ("cruelty to springs");
++
++  return claw_sheet_spring_length (ideal_distance_, min_distance_,
++                                   inverse_stretch_strength_,
++                                   inverse_compress_strength_, blocking_force_,
++                                   f);
++}
+diff --git a/lily/GNUmakefile b/lily/GNUmakefile
+--- a/lily/GNUmakefile
++++ b/lily/GNUmakefile
+@@ -39 +39 @@
+-$(EXECUTABLE): $(O_FILES) $(outdir)/version.hh $(FLOWER_LIB)
++$(EXECUTABLE): $(O_FILES) $(outdir)/version.hh $(FLOWER_LIB) $(RUST_SPACING_LIB)
+@@ -42 +42 @@
+-	$(CXX) $(ALL_CXXFLAGS) -o $@ $(O_FILES) $(LDLIBS) $(ALL_LDFLAGS)
++	$(CXX) $(ALL_CXXFLAGS) -o $@ $(O_FILES) "$(RUST_SPACING_LIB)" $(LDLIBS) $(ALL_LDFLAGS)
