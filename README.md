@@ -81,6 +81,8 @@ local harness may merge and ordinary non-force push to master when explicitly as
 - Design check: the [`design-check`](skills/design-check/SKILL.md) skill and its
   read-only script flag generated-looking patterns and missed craft in web UI source,
   translate vague requests into design terms, and run an A/B options loop.
+  Install on any machine with `skills/install-design-check-skill.sh`; all installable
+  skills are listed in [`skills/README.md`](skills/README.md).
 - [Prompting tips, kept and judged](docs/prompting/README.md), from parsed videos.
 
 ## Publishing tools

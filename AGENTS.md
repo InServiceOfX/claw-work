@@ -4,6 +4,7 @@ This is a public monorepo for agent-authored tools and experiments.
 
 - Cursor bots and hosted Grok Bot/Grok Bits automation work on feature branches. They do not commit or push to master/main or merge their own work. Human-directed local harnesses follow BOTS.md.
 - Preserve other agents' changes. Never bulk-stage untracked files.
+- Installable skills and their install commands are listed in skills/README.md.
 - Read PRIVACY.md before writing examples, fixtures, documentation or reports.
 - No secrets, private data, personal absolute paths, agent transcripts or private
   code/model/review artifacts in Git, images, CI logs or published output.

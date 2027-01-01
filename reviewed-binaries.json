@@ -1774,6 +1774,91 @@
       "sha256": "187b37d8c1c9a0c9c2dbbd17f07a1b3ae51300cfa2e19fc302c5c52015c27817",
       "max_bytes": 46305,
       "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/01-treg-hook.jpg": {
+      "sha256": "eb765daf3c704ace1f4c0be600025c8c3d600a1c7ad6eccfd8ddb4f19d6293de",
+      "max_bytes": 83077,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/09-jason-zhou.jpg": {
+      "sha256": "df327c0ee4dcf33b61552c4222144d2e77f8c715be4ec94cf244f568a0f1f979",
+      "max_bytes": 89960,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/27-install.jpg": {
+      "sha256": "86bdadfdac6b1918ceda52595de96386fb6d0deba9c92e88751882ac1e8f3de3",
+      "max_bytes": 67543,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/53-session-cost.jpg": {
+      "sha256": "5aa8d289b1144d3c477e90881e5ee6e17a372ab6769e636303ebe21e2b49566c",
+      "max_bytes": 72441,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/62-search-tally.jpg": {
+      "sha256": "3995a2e8a464a35f0d3b3aa0f8f7f43eccf46e91e53e6c55c72df653fd51ffb6",
+      "max_bytes": 86158,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/itstundealao-7717702037370047766/screenshots/87-professor-glitch.jpg": {
+      "sha256": "77db381fe5f8e555c845237813c12a42099c301f4ee1f6ceefcf7a5df5dc3eab",
+      "max_bytes": 82140,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/01-willow-rank.jpg": {
+      "sha256": "17e79fa1758af44e2a05925d2f924f7f6fe8f4aa9cc7363944cb98faa4db8e30",
+      "max_bytes": 37663,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/16-eli5.jpg": {
+      "sha256": "f1796aa54b6d3ba587bd7079348b1ada651e6be1cc247a5e3fcf31ba57de3ee4",
+      "max_bytes": 104450,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/28-mega-swarms.jpg": {
+      "sha256": "25fc3c1a036ec632e8adae4653c2d1523e35a8553b9f50a2337e460352334e60",
+      "max_bytes": 96957,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/33-parallel-subagents.jpg": {
+      "sha256": "bb920a5ec0c18840f8d054af2e7f76c6a8ada8db3b6565a0102096e851368705",
+      "max_bytes": 94151,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/68-claude-code.jpg": {
+      "sha256": "4784b937913ff0859a3fa368b2cde034f5dcff34d8187ea796e260f3e701eb9e",
+      "max_bytes": 83917,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/71-antigravity.jpg": {
+      "sha256": "ab64f331d7e247f742868dc718f5436308a9e5931c87900a8f95dd4b7667f3af",
+      "max_bytes": 85316,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/81-kimi.jpg": {
+      "sha256": "1a9c6549e4f837ff32015248e6b57e36d49c1ea0584f1a55d9b367ae55f67e19",
+      "max_bytes": 86758,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/82-qwen.jpg": {
+      "sha256": "73a85092b1978ab0620817dcbe81060527a42d5527d3bd9e0ae86586202ef22b",
+      "max_bytes": 87775,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/85-opus-fable.jpg": {
+      "sha256": "1c4f0d4bf49943394be26bc25c14933bed0e3252b059975a82beed8dbdb49f87",
+      "max_bytes": 85638,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/86-astra.jpg": {
+      "sha256": "287498eba4f551a615afb5f6ceaf241fb749e2403e60b4668a4fd04598d0d8c8",
+      "max_bytes": 83744,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-20/videos/themarketinginternss-7721169493212400910/screenshots/95-microphone.jpg": {
+      "sha256": "6242a93e7d73b7d17018a33f24b858536fd22ab2b3caf9369009bd02e1b98360",
+      "max_bytes": 103116,
+      "note": "Public TikTok research frame"
     }
   }
 }
