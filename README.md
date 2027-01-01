@@ -78,6 +78,11 @@ local harness may merge and ordinary non-force push to master when explicitly as
   printable PDFs. Generated scores stay outside Git. Continue from
   [`Tools/sheet-music/HANDOFF.md`](Tools/sheet-music/HANDOFF.md).
 
+- Design check: the [`design-check`](skills/design-check/SKILL.md) skill and its
+  read-only script flag generated-looking patterns and missed craft in web UI source,
+  translate vague requests into design terms, and run an A/B options loop.
+- [Prompting tips, kept and judged](docs/prompting/README.md), from parsed videos.
+
 ## Publishing tools
 
 - [YouTube publishing CLI](Tools/social-publish/README.md): harness-neutral desktop

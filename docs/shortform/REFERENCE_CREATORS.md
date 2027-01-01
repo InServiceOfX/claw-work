@@ -7,6 +7,7 @@ Clips live in the local media archive outside Git (`Data/Public/Videos/TikTok/` 
 ## Watchlist
 
 - https://www.tiktok.com/@themekhicarter — repeatable viewer value, follower conversion versus virality, consistent presence. [First analyzed video](tiktok/7696704990320004366.md). Still checked occasionally.
+- https://www.tiktok.com/@iukeproof (Lukeproof, handle starts with an i) — skill-challenge series: fixed Day-N label, clock in the shot, failures kept in. [Account study](../../research/tiktok-intake-2027-01-01/lukeproof-account/README.md). Added 2027-01-01.
 
 ### Retired: @ginyboi (2026-11-14)
 

@@ -69,3 +69,11 @@ Notes, transcript, screenshots, and claims checked against the standard:
 [research/tiktok-intake-2026-12-30](../../../research/tiktok-intake-2026-12-30/README.md)
 
 Media stays in workspace `Data/Public/tiktoks/` and is not in git. The parsed standard also stays local, because it is copyrighted.
+
+## 2027-01-01: design tells, prompting tips, and Lukeproof
+
+Eight videos and one account study:
+
+[research/tiktok-intake-2027-01-01](../../../research/tiktok-intake-2027-01-01/README.md)
+
+Two design videos and one prompting clip became the [`design-check`](../../../skills/design-check/SKILL.md) skill. Prompting tips from all intakes are now in [docs/prompting](../../prompting/README.md). Media stays in workspace `Data/Public/tiktoks/` and is not in git.

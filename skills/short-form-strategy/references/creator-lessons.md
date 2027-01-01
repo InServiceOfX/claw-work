@@ -20,6 +20,9 @@ is a planning rule for you or the agent.
 | Value earns follows; views alone do not. Give a reason to come back: a specific skill or knowledge most people lack. | @themekhicarter (2026-10) | Plan |
 | Claim, visible source, live run, measured number, verdict. | @itstundealao "Fact or Hype?" | Enforced as warnings (URL, number, verdict, disclosure) |
 | A close reel needs one real number, the same in the open, the narration and the end card. | @a13x_duke, see `build-in-public-close-reel.md` | Enforced: `scoreboard` |
+| Run a series with one fixed label in one fixed place ("Day 23 of proving you can get good at anything"), and say the goal in one sentence in the first four seconds. | @iukeproof (Lukeproof), 33 videos, median 1.3M views (2027-01-01) | Plan. Faceless version: "Day N of an agent learning X" |
+| Keep the failures in, and end on one question that picks the next episode. | same | Plan |
+| Name the one audience for each clip before cutting a long piece into several. | @agentcrane (2026-12-26) | Plan |
 
 ## Picture
 
@@ -31,6 +34,7 @@ is a planning rule for you or the agent.
 | When cutting fast between portraits, keep the eyes on one line so viewers don't tire. | same | Plan only: automating it needs a face-detection model, and faceless explainers rarely cut between portraits |
 | Never leave a visible jump at a cut: overlap the audio across it and cover both sides with B-roll. | @ginyboi jump cuts (2026-08-05) | Applied by design: narration is one continuous track under the visuals |
 | Keep effects light; too many steal from the message. | @ginyboi 5-step pipeline | Plan |
+| Put proof in the frame: a running clock, cost or token counter that viewers can check. | @iukeproof, clarinet video | Plan; the counter must be real |
 
 ## Captions
 
@@ -38,6 +42,7 @@ is a planning rule for you or the agent.
 | --- | --- | --- |
 | Captions are part of the storytelling. Pick the style for the audience: short, bouncy captions for young viewers; clean sans-serif and simple layouts for professionals. Finish the edit, then choose the caption style; don't default to generic TikTok captions. | @ginyboi (2026-11-01, and step 4 of the 5-step pipeline) | Plan; style comes from the `claw-shorts` style recipe |
 | Spell-check burned-in text (his own fix shipped "Pheonix"). | @ginyboi jump cuts | Plan; `claw-shorts` captions use the narration's own spelling |
+| During the payoff, caption why it is hard ("this is all in one breath"), for viewers who do not know the skill. | @iukeproof, clarinet video | Plan |
 
 ## Sound
 

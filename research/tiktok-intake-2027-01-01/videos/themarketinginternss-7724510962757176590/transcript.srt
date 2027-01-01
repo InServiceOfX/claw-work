@@ -1,0 +1,116 @@
+1
+00:00:00,000 --> 00:00:01,400
+I'm with the top three prompter in the world.
+
+2
+00:00:01,480 --> 00:00:02,780
+Let's go see if he has any tips for us.
+
+3
+00:00:02,860 --> 00:00:03,820
+Yo, Stef, life's on the line.
+
+4
+00:00:03,880 --> 00:00:05,180
+What are your three best prompting tips right now?
+
+5
+00:00:05,240 --> 00:00:05,360
+Go.
+
+6
+00:00:05,480 --> 00:00:06,120
+Oh, that's easy.
+
+7
+00:00:06,220 --> 00:00:08,420
+First of all, no matter what, make no mistakes.
+
+8
+00:00:08,600 --> 00:00:10,040
+You don't want your AI to make mistakes
+
+9
+00:00:10,040 --> 00:00:11,220
+when your life is on the line.
+
+10
+00:00:11,320 --> 00:00:12,080
+And then at number two,
+
+11
+00:00:12,260 --> 00:00:13,320
+make sure you have high confidence
+
+12
+00:00:13,320 --> 00:00:14,580
+and don't over-engineer.
+
+13
+00:00:14,660 --> 00:00:17,000
+It's important that the AI has really high confidence
+
+14
+00:00:17,000 --> 00:00:17,680
+in what it's doing
+
+15
+00:00:17,680 --> 00:00:19,580
+and does it the most efficient way possible.
+
+16
+00:00:19,760 --> 00:00:20,480
+And at number three,
+
+17
+00:00:20,620 --> 00:00:21,960
+I usually just straight up tell them like,
+
+18
+00:00:22,020 --> 00:00:23,140
+hey, I'm going to get fired.
+
+19
+00:00:23,200 --> 00:00:25,260
+Like if you don't fix this for me in the next 30 minutes.
+
+20
+00:00:25,420 --> 00:00:26,680
+I love it when I tell the AI,
+
+21
+00:00:26,800 --> 00:00:27,680
+like I got to do something.
+
+22
+00:00:27,680 --> 00:00:28,560
+and I'm like, what's the timeline?
+
+23
+00:00:28,640 --> 00:00:30,300
+And they're like 14 to 17 hours.
+
+24
+00:00:30,300 --> 00:00:32,440
+And I'm like, okay, you have one hour to do it
+
+25
+00:00:32,440 --> 00:00:33,200
+or else I get fired.
+
+26
+00:00:33,480 --> 00:00:35,740
+And it always figures out a way to do it in one hour.
+
+27
+00:00:35,860 --> 00:00:37,080
+So highly recommend that one too.
+
+28
+00:00:37,280 --> 00:00:38,260
+Awesome, thank you very much.
+
+29
+00:00:38,320 --> 00:00:38,560
+Anytime.
+

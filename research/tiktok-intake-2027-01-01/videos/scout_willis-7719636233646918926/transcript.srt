@@ -1,0 +1,104 @@
+1
+00:00:00,000 --> 00:00:00,440
+Hmm.
+
+2
+00:00:00,800 --> 00:00:02,980
+Okay, yeah, here's another one I'll send you as well.
+
+3
+00:00:04,440 --> 00:00:06,160
+Yeah, this is improving a specific animation.
+
+4
+00:00:06,300 --> 00:00:07,560
+So this is like an animation editor,
+
+5
+00:00:07,720 --> 00:00:09,440
+and I can, like, point to different parts of it
+
+6
+00:00:09,440 --> 00:00:10,800
+and try and, like, improve it.
+
+7
+00:00:11,100 --> 00:00:14,180
+This is like a storyboard that I was building.
+
+8
+00:00:14,260 --> 00:00:15,680
+And you can use Figma or something as well,
+
+9
+00:00:15,740 --> 00:00:18,260
+like kind of just, like, make my own version, you know?
+
+10
+00:00:18,480 --> 00:00:20,780
+And this was, like, me working on a character
+
+11
+00:00:20,780 --> 00:00:22,120
+for this game I was working on.
+
+12
+00:00:22,460 --> 00:00:25,140
+And, you know, the model is doing all of these, like,
+
+13
+00:00:25,700 --> 00:00:28,460
+you know, and making all these assets,
+
+14
+00:00:28,460 --> 00:00:30,720
+and I give it feedback and I comment on it.
+
+15
+00:00:31,500 --> 00:00:36,240
+And then it's like, you know, I can see where it's going.
+
+16
+00:00:36,380 --> 00:00:39,600
+And then when I ask it to build something, I'm like, oh, pretty certain that it's going
+
+17
+00:00:39,600 --> 00:00:41,140
+to make the thing that I want.
+
+18
+00:00:41,560 --> 00:00:44,080
+You know, it gives me options.
+
+19
+00:00:44,200 --> 00:00:45,740
+I select and it's all very visual.
+
+20
+00:00:46,720 --> 00:00:46,900
+Wow.
+
+21
+00:00:47,000 --> 00:00:47,320
+Yeah.
+
+22
+00:00:47,500 --> 00:00:49,500
+This is what I like that work for me.
+
+23
+00:00:49,560 --> 00:00:50,940
+But like, what do... your workspace?
+
+24
+00:00:52,680 --> 00:00:53,040
+Yeah.
+
+25
+00:00:53,040 --> 00:00:55,060
+It seems like the references are ampler.
+
+26
+00:00:55,060 --> 00:00:57,880
+I think that's something my biggest weakness is getting it.
+

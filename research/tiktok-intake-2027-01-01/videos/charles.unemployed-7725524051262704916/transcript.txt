@@ -1,0 +1,28 @@
+If you still suck at design with Claude, all you gotta do is read a dictionary.
+So here are 10 UI UX words to use with Claude.
+Open Graph.
+It refers to the picture and title that show up when you text someone a link to your website,
+so make sure Claude prepares it for you.
+Gaze cueing.
+People look wherever the person in your photo is looking, so have them look at your headline.
+HiDPI images.
+iPhones have about twice the pixel density of your computer, so normal images look blurry on them.
+Microcopy.
+It's the tiny text under a button, like "You won't be charged yet".
+It makes people feel safe when they see it.
+Optical Center.
+Just because an icon is centered in code by pixels doesn't mean it's actually centered visually.
+Affordance.
+It basically means how something shows you what it does.
+If your button just looks like text, no one is going to know that they can press it.
+Front loading.
+Start notifications with the important word because the phone can cut off the rest of the text.
+BlurHash.
+You know those blurry previews when a photo loads?
+Some apps are able to store that with just 30 characters of text.
+Layout shift.
+This happens when a page jumps or a component loads in and moves a bunch of other components in an unexpected way.
+And semantic tokens.
+In your design system, make sure you define colors by their job, like primary or secondary,
+rather than their hexes so it's easier to make changes across the app in the future.
+Save this and follow for more.

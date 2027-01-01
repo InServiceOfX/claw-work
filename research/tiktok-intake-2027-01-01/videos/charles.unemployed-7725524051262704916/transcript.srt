@@ -1,0 +1,112 @@
+1
+00:00:00,000 --> 00:00:03,460
+If you still suck at design with Claude, all you gotta do is read a dictionary.
+
+2
+00:00:03,760 --> 00:00:06,260
+So here are 10 UI UX words to use with Claude.
+
+3
+00:00:06,360 --> 00:00:06,880
+Open Graph.
+
+4
+00:00:07,000 --> 00:00:10,760
+It refers to the picture and title that show up when you text someone a link to your website,
+
+5
+00:00:10,900 --> 00:00:12,660
+so make sure Claude prepares it for you.
+
+6
+00:00:12,720 --> 00:00:13,420
+Gaze cueing.
+
+7
+00:00:13,540 --> 00:00:17,420
+People look wherever the person in your photo is looking, so have them look at your headline.
+
+8
+00:00:17,600 --> 00:00:18,700
+HiDPI images.
+
+9
+00:00:18,980 --> 00:00:23,720
+iPhones have about twice the pixel density of your computer, so normal images look blurry on them.
+
+10
+00:00:24,280 --> 00:00:24,760
+Microcopy.
+
+11
+00:00:24,840 --> 00:00:27,320
+It's the tiny text under a button, like "You won't be charged yet".
+
+12
+00:00:27,380 --> 00:00:28,800
+It makes people feel safe when they see it.
+
+13
+00:00:28,800 --> 00:00:29,680
+Optical Center.
+
+14
+00:00:29,680 --> 00:00:34,380
+Just because an icon is centered in code by pixels doesn't mean it's actually centered visually.
+
+15
+00:00:34,680 --> 00:00:35,080
+Affordance.
+
+16
+00:00:35,180 --> 00:00:37,660
+It basically means how something shows you what it does.
+
+17
+00:00:37,780 --> 00:00:40,780
+If your button just looks like text, no one is going to know that they can press it.
+
+18
+00:00:40,880 --> 00:00:41,360
+Front loading.
+
+19
+00:00:41,580 --> 00:00:45,700
+Start notifications with the important word because the phone can cut off the rest of the text.
+
+20
+00:00:45,860 --> 00:00:46,320
+BlurHash.
+
+21
+00:00:46,460 --> 00:00:48,640
+You know those blurry previews when a photo loads?
+
+22
+00:00:48,780 --> 00:00:51,720
+Some apps are able to store that with just 30 characters of text.
+
+23
+00:00:51,920 --> 00:00:52,440
+Layout shift.
+
+24
+00:00:52,580 --> 00:00:57,900
+This happens when a page jumps or a component loads in and moves a bunch of other components in an unexpected way.
+
+25
+00:00:58,000 --> 00:00:58,920
+And semantic tokens.
+
+26
+00:00:58,920 --> 00:01:03,240
+In your design system, make sure you define colors by their job, like primary or secondary,
+
+27
+00:01:03,440 --> 00:01:06,740
+rather than their hexes so it's easier to make changes across the app in the future.
+
+28
+00:01:06,900 --> 00:01:08,120
+Save this and follow for more.
+
