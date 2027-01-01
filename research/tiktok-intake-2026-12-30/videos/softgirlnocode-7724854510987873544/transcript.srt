@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:06,170
+Guys, I beg you to start asking AI to respond to you in ASD-STE100,
+
+2
+00:00:06,170 --> 00:00:08,500
+which stands for Simplified Technical English.
+
+3
+00:00:08,700 --> 00:00:12,600
+It was originally created as a writing standard for aircraft maintenance manual.
+
+4
+00:00:12,780 --> 00:00:14,580
+It's kind of funny that I'm also at the airport right now.
+
+5
+00:00:14,720 --> 00:00:19,820
+So the aviation industry needed a way to turn complex instruction manuals easy to understand for technicians around the world,
+
+6
+00:00:19,940 --> 00:00:21,860
+including those whose first language was not English.
+
+7
+00:00:21,860 --> 00:00:25,200
+So it prioritized short, direct sentences and clarity.
+
+8
+00:00:25,200 --> 00:00:28,950
+It immediately removes some of the typical AI writing patterns that you see,
+
+9
+00:00:28,950 --> 00:00:32,200
+like one inbox, three decisions, less work, more control,
+
+10
+00:00:32,320 --> 00:00:33,380
+decide what comes to you.
+
+11
+00:00:33,380 --> 00:00:34,800
+Like, what does that even mean?
+
+12
+00:00:34,840 --> 00:00:37,200
+I'll just show you some of the before and after ones I tried.
+
+13
+00:00:37,320 --> 00:00:37,860
+So give it a try.
+
+14
+00:00:37,960 --> 00:00:39,260
+It's going to make your life 10 times better.
+
+15
+00:00:39,320 --> 00:00:44,200
+It makes it so much easier for you to understand and also much better when it comes to document generation.

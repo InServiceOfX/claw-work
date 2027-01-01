@@ -1554,6 +1554,61 @@
       "sha256": "441b783ab22f8aa1129e9d57105c4f10c110ce759b141021172048ce0c325c10",
       "max_bytes": 63811,
       "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/00-hook.jpg": {
+      "sha256": "6a875c835c9b550486e69f5068c55db611d836af55c4ad0506ee6bfe173b1ef3",
+      "max_bytes": 55636,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/05-asd-ste100.jpg": {
+      "sha256": "10b972e58d024b35612b2ea66ec509830970aa10895e1231fa3087b0d5d39cf0",
+      "max_bytes": 78176,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/08-simplified-technical-english.jpg": {
+      "sha256": "28ac5bc669bbc87fc381bf43033d2e8ad70db9db0ba7c38d7635c9ebce8d2747",
+      "max_bytes": 65376,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/11-aircraft-manual.jpg": {
+      "sha256": "25cc2996eca98c4376bad25aebdd31116ce6865fba23eab1fee8da25720572ec",
+      "max_bytes": 73739,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/24-non-ste-vs-ste.jpg": {
+      "sha256": "31ff5a5409e6ecc2b50f3617a403487e88b6c97b9bbedc5b4c0ed46d093311e0",
+      "max_bytes": 88668,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/29-one-inbox.jpg": {
+      "sha256": "f19b714c6b7e29ef6765582d3ed2b8d225ceb449d9cc7db9d75d7e57625bb860",
+      "max_bytes": 75879,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/31-less-work.jpg": {
+      "sha256": "c0c661c9853861b8a2d3786ff2ea0c0487d5884eb11ba8740fdaed6723db912f",
+      "max_bytes": 73661,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/32-decide.jpg": {
+      "sha256": "51f81275623e09168ff03fd76658567f1ce88e4a452455aa842f3a7f57b72460",
+      "max_bytes": 67533,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/34-before-full-page.jpg": {
+      "sha256": "fa9a61f8e32a16abdabdbf6fc022abf23bd1559dc60713a0ccba6ae8a0a5b27c",
+      "max_bytes": 47412,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/36-before-close.jpg": {
+      "sha256": "945e038c1c1130feebe22e95ee3c447308970b43b4eeb73912b201f7c4f46b53",
+      "max_bytes": 47061,
+      "note": "Public TikTok research frame"
+    },
+    "research/tiktok-intake-2026-12-30/videos/softgirlnocode-7724854510987873544/screenshots/41-after-table.jpg": {
+      "sha256": "533416a7ea0d40cd21a03197074eef801b4338177d44440fbc1551d0af363595",
+      "max_bytes": 47697,
+      "note": "Public TikTok research frame"
     }
   }
 }
