@@ -61,3 +61,11 @@ Notes, transcripts, screenshots, claims, and product links:
 [research/tiktok-intake-2026-12-20](../../../research/tiktok-intake-2026-12-20/README.md)
 
 Media stays in workspace `Data/Public/tiktoks/` and is not in git. Same rule as the folder-based ingest: commit the notes and the chosen JPGs, not the mp4 or wav.
+
+## 2026-12-30: ASD-STE100 as an AI writing instruction
+
+Notes, transcript, screenshots, and claims checked against the standard:
+
+[research/tiktok-intake-2026-12-30](../../../research/tiktok-intake-2026-12-30/README.md)
+
+Media stays in workspace `Data/Public/tiktoks/` and is not in git. The parsed standard also stays local, because it is copyrighted.
